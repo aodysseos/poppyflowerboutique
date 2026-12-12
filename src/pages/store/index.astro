@@ -1,0 +1,14 @@
+---
+import Base from '../../layouts/Base.astro';
+import StoreListing from '../../components/StoreListing.astro';
+import { getProducts } from '../../lib/products';
+const products = await getProducts();
+const site = Astro.site!.href.replace(/\/$/, '');
+const ld = {
+  '@context': 'https://schema.org', '@type': 'CollectionPage', name: 'Shop', url: `${site}/store`,
+  mainEntity: { '@type': 'ItemList', itemListElement: products.map((p, i) => ({ '@type': 'ListItem', position: i + 1, url: `${site}/store/p/${p.id}` })) },
+};
+---
+<Base title="Shop Flowers & Plants in Limassol" description="Browse bouquets, indoor plants and floral arrangements from Poppy Flower Boutique in Limassol. Handcrafted by Popi, a florist with over 30 years of experience. Order on WhatsApp, delivery available across Limassol." jsonLd={ld}>
+  <StoreListing products={products} heading="Shop" intro="Bouquets, plants and gifts handcrafted in Limassol. Order on WhatsApp – same-day delivery across Limassol." />
+</Base>

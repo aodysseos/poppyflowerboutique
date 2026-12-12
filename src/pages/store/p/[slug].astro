@@ -1,0 +1,95 @@
+---
+import { Image, getImage } from 'astro:assets';
+import { render } from 'astro:content';
+import Base from '../../../layouts/Base.astro';
+import ProductCard from '../../../components/ProductCard.astro';
+import { getProducts, getCategories, formatPrice, isSoldOut, whatsappLink } from '../../../lib/products';
+
+export async function getStaticPaths() {
+  const products = await getProducts();
+  return products.map((p) => ({ params: { slug: p.id }, props: { product: p } }));
+}
+const { product } = Astro.props;
+const d = product.data;
+const { Content } = await render(product);
+const categories = await getCategories();
+const primaryCat = categories.find((c) => d.categories.includes(c.id));
+const soldOut = isSoldOut(product);
+const site = Astro.site!.href.replace(/\/$/, '');
+const url = `${site}/store/p/${product.id}`;
+const related = (await getProducts()).filter((p) => p.id !== product.id && primaryCat && p.data.categories.includes(primaryCat.id)).slice(0, 4);
+const imageUrls = await Promise.all(d.images.map(async (i) => new URL((await getImage({ src: i.src, width: 1200, format: 'jpg' })).src, Astro.site).href));
+
+const ld = [
+  // Product rich results require a price, so "price on request" items only get breadcrumbs
+  ...(d.price ? [{
+    '@context': 'https://schema.org', '@type': 'Product', name: d.title, url, image: imageUrls,
+    description: d.seoDescription || d.summary, sku: d.sku || product.id, category: primaryCat?.data.name,
+    brand: { '@type': 'Brand', name: 'Poppy Flower Boutique' },
+    ...(d.price ? { offers: {
+      '@type': 'Offer', url, priceCurrency: 'EUR', price: d.price.toFixed(2),
+      availability: soldOut ? 'https://schema.org/OutOfStock' : 'https://schema.org/InStoreOnly',
+      itemCondition: 'https://schema.org/NewCondition',
+      seller: { '@id': `${site}/#business` },
+    } } : {}),
+  }] : []),
+  { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Shop', item: `${site}/store` },
+    ...(primaryCat ? [{ '@type': 'ListItem', position: 2, name: primaryCat.data.name, item: `${site}/store/${primaryCat.id}` }] : []),
+    { '@type': 'ListItem', position: primaryCat ? 3 : 2, name: d.title, item: url } ] },
+];
+---
+<Base title={d.seoTitle || d.title} description={d.seoDescription || d.summary} image={d.images[0].src} type="product" jsonLd={ld}>
+  <div class="container">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="/store">Store</a>{' › '}
+      {primaryCat && <><a href={`/store/${primaryCat.id}`}>{primaryCat.data.name}</a>{' › '}</>}
+      <span>{d.title}</span>
+    </nav>
+    <div class="product">
+      <div class="gallery">
+        <div class="gallery-main">
+          {d.images.map((img, i) => (
+            <Image src={img.src} alt={img.alt || d.title} widths={[480, 800, 1200]} sizes="(max-width: 800px) 100vw, 560px" loading={i === 0 ? 'eager' : 'lazy'} fetchpriority={i === 0 ? 'high' : undefined} data-slide={i} hidden={i !== 0} />
+          ))}
+        </div>
+        {d.images.length > 1 && (
+          <div class="thumbs">
+            {d.images.map((img, i) => (
+              <button type="button" data-thumb={i} aria-pressed={i === 0 ? 'true' : 'false'} aria-label={`Show image ${i + 1}`}>
+                <Image src={img.src} alt="" width={160} />
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+      <div class="product-info">
+        <h1>{d.title}</h1>
+        <span class="price">{formatPrice(product)}</span>
+        <div class="product-body"><Content /></div>
+        {soldOut ? (
+          <p class="stock-note"><strong>Currently sold out.</strong> Message us – we can often create something similar.</p>
+        ) : d.stock != null && d.stock <= 3 && <p class="stock-note">Only {d.stock} left in store.</p>}
+        <a class="btn btn-block wa-track" href={whatsappLink(product)} data-wa-item={d.title} data-wa-value={d.price ?? undefined}>
+          {soldOut ? 'Ask about something similar' : 'Order on WhatsApp'}
+        </a>
+        <p class="product-meta">Handcrafted in our Limassol boutique · Same-day delivery across Limassol · Call <a href="tel:+35725335513">25 335513</a></p>
+      </div>
+    </div>
+    {related.length > 0 && (
+      <section style="padding-bottom: 80px">
+        <h2 class="center">You may also like</h2>
+        <div class="grid">{related.map((p) => <ProductCard product={p} />)}</div>
+      </section>
+    )}
+  </div>
+  <script>
+    document.querySelectorAll<HTMLButtonElement>('[data-thumb]').forEach((btn) =>
+      btn.addEventListener('click', () => {
+        const i = btn.dataset.thumb;
+        document.querySelectorAll<HTMLElement>('[data-slide]').forEach((s) => (s.hidden = s.dataset.slide !== i));
+        document.querySelectorAll('[data-thumb]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      }),
+    );
+  </script>
+</Base>

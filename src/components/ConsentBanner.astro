@@ -1,0 +1,27 @@
+---
+---
+<div class="consent" id="consent" hidden role="dialog" aria-live="polite" aria-label="Cookie consent">
+  <p>We use cookies from Google to understand how visitors use our site and to measure our ads. You can accept or decline. <a href="/privacy">Learn more</a></p>
+  <div class="consent-actions">
+    <button type="button" class="btn btn-outline" data-consent="denied">Decline</button>
+    <button type="button" class="btn" data-consent="granted">Accept</button>
+  </div>
+</div>
+<script>
+  const box = document.getElementById('consent')!;
+  let stored: string | null = null;
+  try { stored = localStorage.getItem('pfb-consent'); } catch {}
+  if (!stored) box.hidden = false;
+  const set = (v: 'granted' | 'denied') => {
+    try { localStorage.setItem('pfb-consent', v); } catch {}
+    const g = (window as any).gtag;
+    if (typeof g === 'function') {
+      g('consent', 'update', { ad_storage: v, ad_user_data: v, ad_personalization: v, analytics_storage: v });
+    }
+    box.hidden = true;
+  };
+  box.querySelectorAll<HTMLButtonElement>('[data-consent]').forEach((b) =>
+    b.addEventListener('click', () => set(b.dataset.consent as 'granted' | 'denied')),
+  );
+  document.querySelectorAll('[data-consent-open]').forEach((b) => b.addEventListener('click', () => (box.hidden = false)));
+</script>

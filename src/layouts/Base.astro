@@ -1,0 +1,201 @@
+---
+import '@fontsource-variable/playfair-display';
+import '@fontsource-variable/lora';
+import '../styles/global.css';
+import { getCollection } from 'astro:content';
+import { Image } from 'astro:assets';
+import site from '../data/site.json';
+import logoBeige from '../assets/site/logo-beige.png';
+import logoRed from '../assets/site/logo-red.png';
+import ogDefault from '../assets/site/storefront.png';
+import { getImage } from 'astro:assets';
+import ConsentBanner from '../components/ConsentBanner.astro';
+
+interface Props {
+  title: string;              // page title (without brand), or full title if fullTitle
+  description?: string;
+  fullTitle?: boolean;
+  image?: ImageMetadata;
+  type?: 'website' | 'product';
+  jsonLd?: object | object[];
+  noindex?: boolean;
+}
+const { title, description = site.description, fullTitle = false, image, type = 'website', jsonLd, noindex = false } = Astro.props;
+const pageTitle = fullTitle ? title : `${title} | ${site.name}`;
+const cleanPath = Astro.url.pathname.replace(/(\/index)?\.html$/, '').replace(/\/$/, '') || '/';
+const canonical = new URL(cleanPath, Astro.site).href;
+const og = await getImage({ src: image ?? ogDefault, width: 1200, format: 'jpg' });
+const ogUrl = new URL(og.src, Astro.site).href;
+
+const categories = (await getCollection('categories'))
+  .filter((c) => c.data.showInMenu)
+  .sort((a, b) => a.data.order - b.data.order);
+
+const waLink = `https://wa.me/${site.whatsapp}?text=${encodeURIComponent('Hi, I’d like to place an order')}`;
+
+// Sitewide LocalBusiness (Florist) structured data
+const business = {
+  '@context': 'https://schema.org',
+  '@type': 'Florist',
+  '@id': `${Astro.site}#business`,
+  name: site.name,
+  url: Astro.site?.href.replace(/\/$/, ''),
+  logo: new URL((await getImage({ src: logoRed, width: 512, format: 'png' })).src, Astro.site).href,
+  image: new URL((await getImage({ src: ogDefault, width: 1200, format: 'jpg' })).src, Astro.site).href,
+  description: site.description,
+  telephone: site.phone,
+  email: site.email,
+  priceRange: '€€',
+  currenciesAccepted: 'EUR',
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: site.address.street,
+    addressLocality: site.address.city,
+    postalCode: site.address.postalCode,
+    addressCountry: site.address.country,
+  },
+  areaServed: { '@type': 'City', name: 'Limassol' },
+  openingHoursSpecification: site.hours.map((h) => ({
+    '@type': 'OpeningHoursSpecification',
+    dayOfWeek: h.dayCodes.map((d) => ({ Mo: 'Monday', Tu: 'Tuesday', We: 'Wednesday', Th: 'Thursday', Fr: 'Friday', Sa: 'Saturday', Su: 'Sunday' })[d]),
+    opens: h.opens,
+    closes: h.closes,
+  })),
+  sameAs: site.socialLinks,
+};
+const website = { '@context': 'https://schema.org', '@type': 'WebSite', name: site.name, url: Astro.site?.href.replace(/\/$/, '') };
+const ld = [business, ...(Astro.url.pathname === '/' ? [website] : []), ...(jsonLd ? [jsonLd].flat() : [])];
+const { ga4Id, googleAdsId, googleSiteVerification } = site.analytics;
+const path = cleanPath;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:type" content={type === 'product' ? 'product' : 'website'} />
+    <meta property="og:image" content={ogUrl} />
+    <meta property="og:locale" content="en_GB" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#612634" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    {googleSiteVerification && <meta name="google-site-verification" content={googleSiteVerification} />}
+    {ld.map((o) => <script type="application/ld+json" set:html={JSON.stringify(o)} />)}
+
+    {(ga4Id || googleAdsId) && (
+      <>
+        <script is:inline define:vars={{ ga4Id, googleAdsId }}>
+          window.dataLayer = window.dataLayer || [];
+          function gtag(){dataLayer.push(arguments);}
+          window.gtag = gtag;
+          // Google Consent Mode v2: everything denied until the visitor accepts (GDPR)
+          var stored = null;
+          try { stored = localStorage.getItem('pfb-consent'); } catch (e) {}
+          var granted = stored === 'granted' ? 'granted' : 'denied';
+          gtag('consent', 'default', {
+            ad_storage: granted, ad_user_data: granted, ad_personalization: granted,
+            analytics_storage: granted, wait_for_update: 500
+          });
+          gtag('js', new Date());
+          if (ga4Id) gtag('config', ga4Id);
+          if (googleAdsId) gtag('config', googleAdsId);
+          var s = document.createElement('script');
+          s.async = true;
+          s.src = 'https://www.googletagmanager.com/gtag/js?id=' + (ga4Id || googleAdsId);
+          document.head.appendChild(s);
+        </script>
+      </>
+    )}
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    {site.announcement && <div class="announcement">{site.announcement}</div>}
+    <header class="site-header">
+      <div class="container header-inner">
+        <nav class="nav" aria-label="Main">
+          <details class="nav-shop">
+            <summary>Shop</summary>
+            <ul>
+              {categories.map((c) => <li><a href={`/store/${c.id}`}>{c.data.name}</a></li>)}
+              <li><a href="/store">Shop All</a></li>
+            </ul>
+          </details>
+          <a href="/about" aria-current={path === '/about' ? 'page' : undefined}>About</a>
+          <a href="/services" aria-current={path === '/services' ? 'page' : undefined}>Services</a>
+        </nav>
+        <a href="/" class="logo" aria-label={`${site.name} – home`}>
+          <Image src={logoBeige} alt={site.name} width={64} loading="eager" />
+        </a>
+        <div class="header-actions">
+          <a href={site.instagram} target="_blank" rel="noopener" aria-label="Instagram">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg>
+          </a>
+          <a href={waLink} class="btn btn-small btn-light wa-track" data-wa-item="header">Order</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main"><slot /></main>
+
+    <footer class="site-footer">
+      <div class="container footer-grid">
+        <div>
+          <Image src={logoRed} alt={site.name} width={140} />
+        </div>
+        <div>
+          <h2>Location</h2>
+          <p><a href={site.mapsUrl} target="_blank" rel="noopener">{site.address.street}<br />{site.address.city} {site.address.postalCode}</a></p>
+        </div>
+        <div>
+          <h2>Opening hours</h2>
+          <dl class="hours">
+            {site.hours.map((h) => <><dt>{h.days}</dt><dd>{h.opens} – {h.closes}</dd></>)}
+          </dl>
+        </div>
+        <div>
+          <h2>Contact</h2>
+          <p>
+            <a href={`mailto:${site.email}`}>{site.email}</a><br />
+            <a href={`tel:${site.phone.replace(/\s/g, '')}`}>{site.phoneDisplay}</a><br />
+            <a href={waLink} class="wa-track" data-wa-item="footer">WhatsApp</a> ·
+            <a href={site.instagram} target="_blank" rel="noopener">Instagram</a>
+          </p>
+        </div>
+      </div>
+      <div class="container footer-bottom">
+        <span>© {new Date().getFullYear()} {site.name}, Limassol</span>
+        <span><a href="/privacy">Privacy &amp; cookies</a> · <button type="button" class="linklike" data-consent-open>Cookie settings</button></span>
+      </div>
+    </footer>
+
+    <a href={waLink} class="wa-float wa-track" data-wa-item="floating" aria-label="Order on WhatsApp">
+      <svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><path fill="currentColor" d="M16 3a13 13 0 0 0-11.2 19.6L3 29l6.6-1.7A13 13 0 1 0 16 3Zm0 23.7c-2 0-4-.5-5.7-1.6l-.4-.2-3.9 1 1-3.8-.3-.4A10.7 10.7 0 1 1 16 26.7Zm5.9-8c-.3-.2-1.9-1-2.2-1-.3-.2-.5-.2-.7.1l-1 1.3c-.2.2-.4.2-.7.1-.3-.2-1.4-.5-2.6-1.6-1-.9-1.6-1.9-1.8-2.2-.2-.3 0-.5.1-.6l.5-.6.3-.5c.1-.2 0-.4 0-.6l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.6 0-.9.4-.3.3-1.1 1.1-1.1 2.7s1.2 3.1 1.3 3.3c.2.2 2.3 3.5 5.5 4.9 2.7 1.1 3.3.9 3.9.8.6 0 1.9-.8 2.2-1.5.3-.8.3-1.4.2-1.5l-.7-.4Z"/></svg>
+    </a>
+
+    <ConsentBanner />
+
+    <script>
+      // Track WhatsApp clicks as GA4 leads (shows up in GA4 & can be imported into Google Ads)
+      document.addEventListener('click', (e) => {
+        const a = (e.target as HTMLElement).closest('a.wa-track') as HTMLAnchorElement | null;
+        if (!a || typeof (window as any).gtag !== 'function') return;
+        (window as any).gtag('event', 'generate_lead', {
+          method: 'whatsapp',
+          item_name: a.dataset.waItem || '',
+          value: a.dataset.waValue ? Number(a.dataset.waValue) : undefined,
+          currency: 'EUR',
+        });
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,13 @@
+{
+  "title": "Our services",
+  "seoTitle": "Florist Services in Limassol – Bouquets, Events & Plants",
+  "seoDescription": "Poppy Flower Boutique offers florist services in Limassol: custom flower arrangements, handcrafted bouquets, wedding and event decorations, indoor and outdoor plants, and same-day flower delivery.",
+  "intro": "Every creation is made with care using unique flowers and foliage to bring elegance and natural beauty to your home, business or celebration. We also provide same-day flower delivery in Limassol.",
+  "items": [
+    { "title": "Bouquets", "image": "service-bouquets.jpg", "text": "Our bouquets combine unusual flowers and textured foliage to create arrangements that stand out. Each one is handcrafted by our expert florist, designed to reflect your occasion, space, or personal vision." },
+    { "title": "Flower arrangements", "image": "service-arrangements.jpg", "text": "Our flower arrangements are thoughtfully crafted using a mix of unique blooms and complementary plants. Each piece is designed to bring balance, texture, and natural beauty to any space, whether at home or for a special occasion." },
+    { "title": "Plants", "image": "service-plants.jpg", "text": "From lush indoor greenery to outdoor plants full of character, our collection helps you create a natural, welcoming atmosphere wherever you are." },
+    { "title": "Decorative pieces", "image": "service-decorative.jpg", "text": "Our curated selection of vases brings harmony and sophistication to any space. Each piece is chosen for its timeless design and ability to complement your florals, adding depth, texture, and a touch of understated luxury to your home or event." },
+    { "title": "Event decorations", "image": "service-events.jpg", "text": "Transform your event into an unforgettable experience with bespoke floral décor designed to complement your vision. From intimate gatherings to grand celebrations, each arrangement is handcrafted to reflect your theme, style, and atmosphere with refined elegance." }
+  ]
+}

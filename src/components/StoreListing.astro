@@ -1,0 +1,19 @@
+---
+import ProductCard from './ProductCard.astro';
+import { getCategories, type Product } from '../lib/products';
+interface Props { products: Product[]; current?: string; heading: string; intro?: string }
+const { products, current, heading, intro } = Astro.props;
+const categories = await getCategories();
+---
+<section class="section" style="padding-top: 48px">
+  <div class="container">
+    <h1 class="center">{heading}</h1>
+    {intro && <p class="center lead">{intro}</p>}
+    <nav class="filters" aria-label="Shop categories">
+      <a href="/store" aria-current={!current ? 'page' : undefined}>All</a>
+      {categories.map((c) => <a href={`/store/${c.id}`} aria-current={current === c.id ? 'page' : undefined}>{c.data.name}</a>)}
+    </nav>
+    <div class="grid">{products.map((p, i) => <ProductCard product={p} eager={i < 4} />)}</div>
+    {products.length === 0 && <p class="center">New pieces coming soon – message us on WhatsApp for custom orders.</p>}
+  </div>
+</section>

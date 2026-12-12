@@ -1,0 +1,28 @@
+{
+  "name": "Poppy Flower Boutique",
+  "tagline": "Unique floral experience in Limassol",
+  "description": "Discover elegant floral arrangements, bouquets, and plants at Poppy Flower Boutique in Limassol. Experience artistry and personalised service for any occasion.",
+  "phone": "+357 25 335513",
+  "phoneDisplay": "(+357) 25335513",
+  "whatsapp": "35797576717",
+  "email": "info@poppyflowerboutique.cy",
+  "address": {
+    "street": "Chrysanthou Mylona 16E",
+    "city": "Limassol",
+    "postalCode": "3030",
+    "country": "CY"
+  },
+  "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Poppy+Flower+Boutique+Chrysanthou+Mylona+16E+Limassol",
+  "hours": [
+    { "days": "Monday – Saturday", "dayCodes": ["Mo", "Tu", "We", "Th", "Fr", "Sa"], "opens": "09:00", "closes": "20:00" },
+    { "days": "Sunday", "dayCodes": ["Su"], "opens": "09:00", "closes": "14:00" }
+  ],
+  "instagram": "https://www.instagram.com/poppy.flower.boutique.limassol/",
+  "socialLinks": ["https://www.instagram.com/poppy.flower.boutique.limassol/"],
+  "announcement": "",
+  "analytics": {
+    "ga4Id": "",
+    "googleAdsId": "AW-17706463346",
+    "googleSiteVerification": ""
+  }
+}

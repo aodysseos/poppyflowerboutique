@@ -1,0 +1,16 @@
+---
+import { Image } from 'astro:assets';
+import { type Product, formatPrice, isSoldOut } from '../lib/products';
+interface Props { product: Product; eager?: boolean }
+const { product, eager = false } = Astro.props;
+const img = product.data.images[0];
+const low = product.data.stock != null && product.data.stock > 0 && product.data.stock <= 3;
+---
+<a class="card" href={`/store/p/${product.id}`}>
+  <div class="card-img">
+    <Image src={img.src} alt={img.alt || product.data.title} widths={[320, 480, 640]} sizes="(max-width: 600px) 50vw, 280px" loading={eager ? 'eager' : 'lazy'} />
+    {isSoldOut(product) ? <span class="badge badge-muted">Sold out</span> : low && <span class="badge">Only {product.data.stock} left</span>}
+  </div>
+  <h3>{product.data.title}</h3>
+  <span class="price">{formatPrice(product)}</span>
+</a>

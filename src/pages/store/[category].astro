@@ -1,0 +1,23 @@
+---
+import Base from '../../layouts/Base.astro';
+import StoreListing from '../../components/StoreListing.astro';
+import { getProducts, getCategories } from '../../lib/products';
+
+export async function getStaticPaths() {
+  const categories = await getCategories();
+  return categories.map((c) => ({ params: { category: c.id }, props: { category: c } }));
+}
+const { category } = Astro.props;
+const products = (await getProducts()).filter((p) => p.data.categories.includes(category.id));
+const site = Astro.site!.href.replace(/\/$/, '');
+const ld = [
+  { '@context': 'https://schema.org', '@type': 'CollectionPage', name: category.data.name, url: `${site}/store/${category.id}`,
+    mainEntity: { '@type': 'ItemList', itemListElement: products.map((p, i) => ({ '@type': 'ListItem', position: i + 1, url: `${site}/store/p/${p.id}` })) } },
+  { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Shop', item: `${site}/store` },
+    { '@type': 'ListItem', position: 2, name: category.data.name, item: `${site}/store/${category.id}` } ] },
+];
+---
+<Base title={category.data.seoTitle || category.data.name} description={category.data.seoDescription || undefined} image={products[0]?.data.images[0].src} jsonLd={ld}>
+  <StoreListing products={products} current={category.id} heading={category.data.heading || category.data.name} intro={category.data.intro} />
+</Base>

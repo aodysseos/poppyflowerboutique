@@ -1,0 +1,23 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import data from '../data/services.json';
+const imgs = import.meta.glob<{ default: ImageMetadata }>('../assets/site/*.{jpg,jpeg,png,webp}', { eager: true });
+const img = (f: string) => imgs[`../assets/site/${f.split('/').pop()}`]?.default;
+---
+<Base title={data.seoTitle} description={data.seoDescription} image={img(data.items[0].image)}>
+  <section class="section">
+    <div class="container">
+      <h1 class="center">{data.title}</h1>
+      <p class="center lead">{data.intro}</p>
+      <div class="services">
+        {data.items.map((s, i) => (
+          <article class="service">
+            <div class="service-img">{img(s.image) && <Image src={img(s.image)!} alt={s.title} widths={[480, 800]} sizes="(max-width: 760px) 100vw, 560px" loading={i === 0 ? 'eager' : 'lazy'} />}</div>
+            <div><h2>{s.title}</h2><p>{s.text}</p></div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+</Base>
