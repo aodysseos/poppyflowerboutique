@@ -1,0 +1,8 @@
+# Old Squarespace URLs → new pages (301 keeps SEO value). Read by Netlify and Cloudflare Pages.
+/home      /                   301
+/home-1    /                   301
+/cart      /store              301
+/shop      /store              301
+/shop/*    /store/:splat       301
+/store/    /store              301
+/delivery  /flower-delivery-limassol  301

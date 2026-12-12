@@ -1,9 +1,7 @@
 ---
-import '@fontsource-variable/playfair-display';
-import '@fontsource-variable/lora';
 import '../styles/global.css';
 import { getCollection } from 'astro:content';
-import { Image } from 'astro:assets';
+import { Image, Font } from 'astro:assets';
 import site from '../data/site.json';
 import logoBeige from '../assets/site/logo-beige.png';
 import logoRed from '../assets/site/logo-red.png';
@@ -86,6 +84,8 @@ const path = cleanPath;
     <meta property="og:locale" content="en_GB" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="theme-color" content="#612634" />
+    <Font cssVariable="--font-serif" preload />
+    <Font cssVariable="--font-body" preload={[{ style: 'normal' }]} />
     <link rel="icon" href="/favicon.ico" sizes="any" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="sitemap" href="/sitemap-index.xml" />
@@ -132,6 +132,7 @@ const path = cleanPath;
           </details>
           <a href="/about" aria-current={path === '/about' ? 'page' : undefined}>About</a>
           <a href="/services" aria-current={path === '/services' ? 'page' : undefined}>Services</a>
+          <a href="/flower-delivery-limassol" aria-current={path === '/flower-delivery-limassol' ? 'page' : undefined}>Delivery</a>
         </nav>
         <a href="/" class="logo" aria-label={`${site.name} – home`}>
           <Image src={logoBeige} alt={site.name} width={64} loading="eager" />
@@ -167,6 +168,7 @@ const path = cleanPath;
           <p>
             <a href={`mailto:${site.email}`}>{site.email}</a><br />
             <a href={`tel:${site.phone.replace(/\s/g, '')}`}>{site.phoneDisplay}</a><br />
+            <a href="/flower-delivery-limassol">Flower delivery in Limassol</a><br />
             <a href={waLink} class="wa-track" data-wa-item="footer">WhatsApp</a> ·
             <a href={site.instagram} target="_blank" rel="noopener">Instagram</a>
           </p>

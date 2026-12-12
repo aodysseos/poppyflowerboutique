@@ -13,7 +13,7 @@ const categories = await getCategories();
       <a href="/store" aria-current={!current ? 'page' : undefined}>All</a>
       {categories.map((c) => <a href={`/store/${c.id}`} aria-current={current === c.id ? 'page' : undefined}>{c.data.name}</a>)}
     </nav>
-    <div class="grid">{products.map((p, i) => <ProductCard product={p} eager={i < 4} />)}</div>
+    <div class="grid">{products.map((p, i) => <ProductCard product={p} eager={i < 4} headingLevel={2} />)}</div>
     {products.length === 0 && <p class="center">New pieces coming soon – message us on WhatsApp for custom orders.</p>}
   </div>
 </section>

@@ -1,0 +1,36 @@
+---
+title: Flower delivery in Limassol
+seoTitle: Flower Delivery Limassol – Same Day & from the UK
+seoDescription: Same-day flower delivery in Limassol, Cyprus from Poppy Flower Boutique. Send handcrafted bouquets, plants and gifts from the UK or anywhere abroad – order on WhatsApp and get a photo before delivery.
+---
+
+Whether you live in Limassol or you're sending love to Cyprus from the UK or abroad, Poppy Flower Boutique creates and delivers fresh, handcrafted flowers the same day.
+
+## Sending flowers to Cyprus from the UK or abroad
+
+Living away from family in Cyprus? Ordering from London, Manchester or anywhere else is simple:
+
+1. **Message us on WhatsApp** with the occasion, your budget and the delivery address in Limassol.
+2. **We design the arrangement** by hand in our boutique on Chrysanthou Mylona, using fresh flowers chosen that morning.
+3. **You get a photo** of the finished arrangement before it leaves the shop.
+4. **We deliver it** to their door – with your personal message on a card.
+
+All prices are in euros (€). WhatsApp works the same from any country, so there's no need for an international call.
+
+## Same-day delivery across Limassol
+
+Order in the morning and we'll build it and deliver it the same day. We deliver bouquets, plants, hat boxes and gift arrangements for birthdays, anniversaries, new babies, sympathy, Valentine's Day, Christmas and every occasion in between.
+
+## Frequently asked questions
+
+### Can I order flowers for delivery in Limassol from the UK?
+Yes. Most of our international orders come through WhatsApp – send us the details and we'll take care of everything, including a photo before delivery.
+
+### Can I choose a specific bouquet from the shop?
+Yes – every product in our [shop](/store) has an "Order on WhatsApp" button that sends us the exact bouquet. Because every piece is handmade, flowers may vary slightly with the season while keeping the same style and colours.
+
+### Can you make something custom?
+Absolutely. Tell us the occasion, the colours they love and your budget, and Popi will design something unique.
+
+### Can I add a personal message?
+Yes, just include your message when you order and we'll write it on a card with the flowers.
