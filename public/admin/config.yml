@@ -101,6 +101,51 @@ collections:
       - { label: 'SEO title', name: seoTitle, widget: string, required: false }
       - { label: 'SEO description', name: seoDescription, widget: text, required: false }
 
+  # ─────────────────── OCCASION & SERVICE PAGES ───────────────────
+  - name: landing
+    label: Occasion & service pages
+    label_singular: Occasion page
+    description: Pages like Weddings, Sympathy & funeral flowers and Corporate flowers. The web address is made from the page heading when you create a page (e.g. “Anniversary flowers in Limassol” → /anniversary-flowers-in-limassol).
+    folder: src/content/landing
+    extension: md
+    format: frontmatter
+    create: true
+    delete: true
+    slug: '{{title}}'
+    identifier_field: title
+    summary: '{{menuLabel}}'
+    fields:
+      - { label: Page heading, name: title, widget: string }
+      - { label: Menu label, name: menuLabel, widget: string, hint: 'Short name shown in menus, e.g. “Weddings & events”' }
+      - { label: Small heading above title, name: kicker, widget: string, required: false }
+      - { label: Intro, name: intro, widget: text }
+      - { label: Photo, name: image, widget: image }
+      - { label: Photo description, name: imageAlt, widget: string, required: false }
+      - { label: WhatsApp message, name: waMessage, widget: string, hint: 'Pre-filled message when visitors tap the button' }
+      - { label: Button label, name: ctaLabel, widget: string, default: 'Ask us on WhatsApp' }
+      - label: Highlights
+        name: highlights
+        widget: list
+        required: false
+        fields:
+          - { label: Title, name: title, widget: string }
+          - { label: Text, name: text, widget: text }
+      - { label: Products heading, name: productsHeading, widget: string, required: false }
+      - { label: Products to show, name: products, widget: relation, collection: products, search_fields: [title], value_field: '{{slug}}', display_fields: [title], multiple: true, required: false }
+      - { label: 'Or show a category', name: category, widget: relation, collection: categories, search_fields: [name], value_field: '{{slug}}', display_fields: [name], required: false }
+      - label: Questions & answers
+        name: faqs
+        widget: list
+        required: false
+        fields:
+          - { label: Question, name: q, widget: string }
+          - { label: Answer, name: a, widget: text }
+      - { label: Menu order, name: order, widget: number, value_type: int, default: 10 }
+      - { label: SEO title, name: seoTitle, widget: string }
+      - { label: SEO description, name: seoDescription, widget: text }
+      - { label: Service type (for Google), name: serviceType, widget: string, required: false }
+      - { label: Body, name: body, widget: markdown }
+
   # ───────────────────────── PAGES ─────────────────────────
   - name: pages
     label: Pages
@@ -171,6 +216,7 @@ collections:
               - { label: Title, name: title, widget: string }
               - { label: Image, name: image, widget: image }
               - { label: Text, name: text, widget: text }
+              - { label: 'Link (optional)', name: link, widget: string, required: false, hint: 'e.g. /wedding-flowers-limassol or /store/plants' }
       - name: delivery
         label: Flower delivery page
         file: src/content/pages/flower-delivery-limassol.md

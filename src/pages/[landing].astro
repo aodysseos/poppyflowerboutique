@@ -1,0 +1,133 @@
+---
+import { getCollection, render } from 'astro:content';
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import ProductCard from '../components/ProductCard.astro';
+import OrderOptions from '../components/OrderOptions.astro';
+import { getProducts, isSoldOut } from '../lib/products';
+import { waLink, telLink, site } from '../lib/site';
+
+export async function getStaticPaths() {
+  const pages = await getCollection('landing');
+  return pages.map((page) => ({ params: { landing: page.id }, props: { page } }));
+}
+
+const { page } = Astro.props;
+const d = page.data;
+const { Content } = await render(page);
+const all = await getProducts();
+const picked = d.products.length
+  ? d.products.map((s) => all.find((p) => p.id === s)).filter((p) => p !== undefined)
+  : d.category
+    ? all.filter((p) => p.data.categories.includes(d.category) && !isSoldOut(p)).slice(0, 8)
+    : [];
+const others = (await getCollection('landing')).filter((p) => p.id !== page.id).sort((a, b) => a.data.order - b.data.order);
+
+const base = Astro.site!.href.replace(/\/$/, '');
+const url = `${base}/${page.id}`;
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Service',
+    name: d.title,
+    serviceType: d.serviceType || d.menuLabel,
+    description: d.seoDescription,
+    provider: { '@id': `${base}/#business` },
+    areaServed: { '@type': 'City', name: 'Limassol', containedInPlace: { '@type': 'Country', name: 'Cyprus' } },
+    url,
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: `${base}/` },
+      { '@type': 'ListItem', position: 2, name: 'Services', item: `${base}/services` },
+      { '@type': 'ListItem', position: 3, name: d.menuLabel, item: url },
+    ],
+  },
+  ...(d.faqs.length
+    ? [{
+        '@context': 'https://schema.org',
+        '@type': 'FAQPage',
+        mainEntity: d.faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+      }]
+    : []),
+];
+---
+<Base title={d.seoTitle} description={d.seoDescription} image={d.image} jsonLd={jsonLd}>
+  <section class="landing-hero">
+    <div class="container landing-hero-grid">
+      <div>
+        <nav class="breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a>{' › '}<a href="/services">Services</a>{' › '}<span>{d.menuLabel}</span></nav>
+        {d.kicker && <p class="eyebrow">{d.kicker}</p>}
+        <h1>{d.title}</h1>
+        <p class="lead-left">{d.intro}</p>
+        <div class="btn-row">
+          <a class="btn wa-track" data-wa-item={page.id} href={waLink(d.waMessage)} target="_blank" rel="noopener">{d.ctaLabel}</a>
+          <a class="btn btn-outline track-phone" href={telLink}>Call {site.phoneDisplay}</a>
+        </div>
+      </div>
+      <div class="landing-hero-img">
+        <Image src={d.image} alt={d.imageAlt || d.title} widths={[480, 720, 960]} sizes="(max-width: 860px) 100vw, 560px" loading="eager" fetchpriority="high" />
+      </div>
+    </div>
+  </section>
+
+  {d.highlights.length > 0 && (
+    <section class="section section-alt">
+      <div class="container">
+        <h2>What we make</h2>
+        <div class="numbered">
+          {d.highlights.map((h, i) => (
+            <article>
+              <p class="num">{String(i + 1).padStart(2, '0')}</p>
+              <h3>{h.title}</h3>
+              <p>{h.text}</p>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <section class="section">
+    <div class="container landing-body">
+      <div class="prose"><Content /></div>
+      <OrderOptions heading="How to order" message={d.waMessage} compact />
+    </div>
+  </section>
+
+  {picked.length > 0 && (
+    <section class="section section-alt">
+      <div class="container">
+        <h2>{d.productsHeading || 'From the shop'}</h2>
+        <div class="grid">{picked.map((p) => <ProductCard product={p} headingLevel={3} />)}</div>
+      </div>
+    </section>
+  )}
+
+  {d.faqs.length > 0 && (
+    <section class="section">
+      <div class="container faq">
+        <h2>Questions</h2>
+        {d.faqs.map((f) => (
+          <details>
+            <summary>{f.q}</summary>
+            <p>{f.a}</p>
+          </details>
+        ))}
+      </div>
+    </section>
+  )}
+
+  <section class="section section-alt">
+    <div class="container">
+      <h2>More from Poppy</h2>
+      <ul class="chip-links">
+        {others.map((o) => <li><a href={`/${o.id}`}>{o.data.menuLabel}</a></li>)}
+        <li><a href="/flower-delivery-limassol">Flower delivery in Limassol</a></li>
+        <li><a href="/store">Shop all flowers</a></li>
+      </ul>
+    </div>
+  </section>
+</Base>

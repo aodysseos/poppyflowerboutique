@@ -7,27 +7,44 @@
     {
       "title": "Bouquets",
       "image": "service-bouquets.jpg",
-      "text": "Our bouquets combine unusual flowers and textured foliage to create arrangements that stand out. Each one is handcrafted by our expert florist, designed to reflect your occasion, space, or personal vision."
+      "text": "Our bouquets combine unusual flowers and textured foliage to create arrangements that stand out. Each one is handcrafted by our expert florist, designed to reflect your occasion, space, or personal vision.",
+      "link": "/store/bouquets"
     },
     {
       "title": "Flower arrangements",
       "image": "service-arrangements.jpg",
-      "text": "Our flower arrangements are thoughtfully crafted using a mix of unique blooms and complementary plants. Each piece is designed to bring balance, texture, and natural beauty to any space, whether at home or for a special occasion."
+      "text": "Our flower arrangements are thoughtfully crafted using a mix of unique blooms and complementary plants. Each piece is designed to bring balance, texture, and natural beauty to any space, whether at home or for a special occasion.",
+      "link": "/store"
     },
     {
       "title": "Plants",
       "image": "service-plants.jpg",
-      "text": "From lush indoor greenery to outdoor plants full of character, our collection helps you create a natural, welcoming atmosphere wherever you are."
+      "text": "From lush indoor greenery to outdoor plants full of character, our collection helps you create a natural, welcoming atmosphere wherever you are.",
+      "link": "/store/plants"
     },
     {
       "title": "Decorative pieces",
       "image": "service-decorative.jpg",
-      "text": "Our curated selection of vases brings harmony and sophistication to any space. Each piece is chosen for its timeless design and ability to complement your florals, adding depth, texture, and a touch of understated luxury to your home or event."
+      "text": "Vases, pots and decorative pieces, each chosen for its timeless design and its ability to complement your flowers and plants – adding depth, texture and a touch of understated luxury to your home or event.",
+      "link": ""
     },
     {
-      "title": "Event decorations",
+      "title": "Weddings & events",
       "image": "service-events.jpg",
-      "text": "Weddings, christenings and private dinners. We visit the venue, agree a palette with you and install the flowers on the day. From intimate gatherings to grand celebrations, each arrangement is handcrafted to reflect your theme and style."
+      "text": "Weddings, christenings and private dinners. We visit the venue, agree a palette with you and install the flowers on the day. From intimate gatherings to grand celebrations, each arrangement is handcrafted to reflect your theme and style.",
+      "link": "/wedding-flowers-limassol"
+    },
+    {
+      "title": "Sympathy & funeral flowers",
+      "image": "service-arrangements.jpg",
+      "text": "Funeral wreaths, church arrangements and sympathy bouquets, made with care and delivered to the church, funeral home or family home in Limassol.",
+      "link": "/sympathy-funeral-flowers-limassol"
+    },
+    {
+      "title": "Corporate & office flowers",
+      "image": "service-decorative.jpg",
+      "text": "Reception and office flowers, arrangements for hotels and restaurants, plants for the workspace and flowers for clients and staff.",
+      "link": "/corporate-flowers-limassol"
     }
   ]
 }

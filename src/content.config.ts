@@ -50,4 +50,29 @@ const pages = defineCollection({
   }),
 });
 
-export const collections = { products, categories, pages };
+/** Occasion & service landing pages, e.g. /wedding-flowers-limassol (URL = file name) */
+const landing = defineCollection({
+  loader: glob({ pattern: '*.md', base: './src/content/landing' }),
+  schema: ({ image }) =>
+    z.object({
+      title: z.string(),
+      menuLabel: z.string(),
+      kicker: z.string().default(''),
+      intro: z.string(),
+      image: image(),
+      imageAlt: z.string().default(''),
+      seoTitle: z.string(),
+      seoDescription: z.string(),
+      serviceType: z.string().default(''),
+      waMessage: z.string().default('Hi, I’d like to ask about flowers'),
+      ctaLabel: z.string().default('Ask us on WhatsApp'),
+      highlights: z.array(z.object({ title: z.string(), text: z.string() })).default([]),
+      productsHeading: z.string().default(''),
+      products: z.array(z.string()).default([]),
+      category: z.string().default(''),
+      faqs: z.array(z.object({ q: z.string(), a: z.string() })).default([]),
+      order: z.number().default(0),
+    }),
+});
+
+export const collections = { products, categories, pages, landing };

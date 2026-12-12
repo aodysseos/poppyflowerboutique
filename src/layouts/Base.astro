@@ -30,6 +30,7 @@ const canonical = new URL(cleanPath, Astro.site).href;
 const og = await getImage({ src: image ?? ogDefault, width: 1200, format: 'jpg' });
 const ogUrl = new URL(og.src, Astro.site).href;
 
+const landing = (await getCollection('landing')).sort((a, b) => a.data.order - b.data.order);
 const categories = (await getCollection('categories'))
   .filter((c) => c.data.showInMenu)
   .sort((a, b) => a.data.order - b.data.order);
@@ -147,7 +148,13 @@ const path = cleanPath;
             </ul>
           </details>
           <a href="/about" aria-current={path === '/about' ? 'page' : undefined}>About</a>
-          <a href="/services" aria-current={path === '/services' ? 'page' : undefined}>Services</a>
+          <details class="nav-shop">
+            <summary>Services</summary>
+            <ul>
+              {landing.map((l) => <li><a href={`/${l.id}`}>{l.data.menuLabel}</a></li>)}
+              <li><a href="/services">All services</a></li>
+            </ul>
+          </details>
           <a href="/flower-delivery-limassol" aria-current={path === '/flower-delivery-limassol' ? 'page' : undefined}>Delivery</a>
         </nav>
         <a href="/" class="logo" aria-label={`${site.name} – home`}><Fragment set:html={logoIcon} /></a>
@@ -168,7 +175,8 @@ const path = cleanPath;
           </ul>
           <ul class="mobile-menu-main">
             <li><a href="/flower-delivery-limassol">Flower delivery</a></li>
-            <li><a href="/services">Services</a></li>
+            {landing.map((l) => <li><a href={`/${l.id}`}>{l.data.menuLabel}</a></li>)}
+            <li><a href="/services">All services</a></li>
             <li><a href="/about">About us</a></li>
           </ul>
           <div class="mobile-menu-contact">
@@ -203,7 +211,7 @@ const path = cleanPath;
           <ul class="footer-links">
             {orderChannels().filter((c) => c.id !== 'phone').map((c) => <li><a href={c.href} target="_blank" rel="noopener" class:list={[{ 'wa-track': c.id === 'whatsapp' }, `track-${c.id}`]} data-wa-item="footer">{c.id === 'whatsapp' ? 'Order on WhatsApp' : c.cta}</a></li>)}
             <li><a href="/flower-delivery-limassol">Flower delivery in Limassol</a></li>
-            <li><a href="/services">Event flowers</a></li>
+            {landing.map((l) => <li><a href={`/${l.id}`}>{l.data.menuLabel}</a></li>)}
           </ul>
           <p class="footer-small">{site.ordering.payment}</p>
         </div>
@@ -244,8 +252,9 @@ const path = cleanPath;
       matchMedia('(min-width: 861px)').addEventListener('change', (e) => e.matches && setMenu(false));
       // Close the desktop "Shop" dropdown when clicking elsewhere
       document.addEventListener('click', (e) => {
-        const d = document.querySelector('.nav-shop') as HTMLDetailsElement | null;
-        if (d?.open && !d.contains(e.target as Node)) d.open = false;
+        document.querySelectorAll<HTMLDetailsElement>('.nav-shop').forEach((d) => {
+          if (d.open && !d.contains(e.target as Node)) d.open = false;
+        });
       });
       // Links to other websites (incl. ones added in CMS text) open in a new tab
       const siteHost = 'poppyflowerboutique.cy';

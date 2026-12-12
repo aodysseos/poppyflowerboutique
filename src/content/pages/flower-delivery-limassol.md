@@ -23,7 +23,7 @@ In Limassol and prefer an app? You can also find our ready-made bouquets and gif
 
 ## Same-day delivery across Limassol
 
-Order in the morning and we'll build it and deliver it the same day. We deliver bouquets, plants, hat boxes and gift arrangements for birthdays, anniversaries, new babies, sympathy, Valentine's Day, Christmas and every occasion in between.
+Order early in the day if you can – later same-day orders are often possible too, just ask. We deliver bouquets, plants, hat boxes and gift arrangements for birthdays, anniversaries, new babies, [sympathy and funerals](/sympathy-funeral-flowers-limassol), Valentine's Day, Christmas and every occasion in between. We also do [weddings and events](/wedding-flowers-limassol) and [corporate flowers](/corporate-flowers-limassol).
 
 ## Frequently asked questions
 
@@ -35,6 +35,9 @@ Yes – every product in our [shop](/store) has an "Order on WhatsApp" button th
 
 ### Can you make something custom?
 Absolutely. Tell us the occasion, the colours they love and your budget, and Popi will design something unique.
+
+### How much is delivery?
+The delivery fee depends on the address in Limassol. Send us the address when you order and we'll confirm the price.
 
 ### Can I add a personal message?
 Yes, just include your message when you order and we'll write it on a card with the flowers.
