@@ -73,7 +73,7 @@ const ld = [
         {soldOut ? (
           <p class="stock-note"><strong>Currently sold out.</strong> Message us – we can often create something similar.</p>
         ) : d.stock != null && d.stock <= 3 && <p class="stock-note">Only {d.stock} left in store.</p>}
-        <a class="btn btn-block wa-track" href={whatsappLink(product)} data-wa-item={d.title} data-wa-value={d.price ?? undefined}>
+        <a class="btn btn-block wa-track" href={whatsappLink(product)} data-wa-item={d.title} data-wa-value={d.price ?? undefined} target="_blank" rel="noopener">
           {soldOut ? 'Ask about something similar' : 'Order on WhatsApp'}
         </a>
         <ul class="product-facts">
@@ -93,7 +93,7 @@ const ld = [
   </div>
   <div class="order-bar">
     <div class="order-bar-text"><strong>{d.title}</strong><span>{formatPrice(product)}</span></div>
-    <a class="btn wa-track" href={whatsappLink(product)} data-wa-item={d.title} data-wa-value={d.price ?? undefined}>{soldOut ? 'Ask us' : 'Order on WhatsApp'}</a>
+    <a class="btn wa-track" href={whatsappLink(product)} data-wa-item={d.title} data-wa-value={d.price ?? undefined} target="_blank" rel="noopener">{soldOut ? 'Ask us' : 'Order on WhatsApp'}</a>
   </div>
   <script>
     // Swipeable gallery: thumbnails and dots follow the scroll position

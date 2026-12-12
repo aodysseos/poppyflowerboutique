@@ -27,12 +27,12 @@ const ld = {
     <div class="container prose" style="margin: 0 auto">
       <h1>{page.data.title}</h1>
       <div class="btn-row" style="margin: 0 0 2rem">
-        <a class="btn wa-track" data-wa-item="delivery-page" href={wa}>Order on WhatsApp</a>
+        <a class="btn wa-track" data-wa-item="delivery-page" href={wa} target="_blank" rel="noopener">Order on WhatsApp</a>
         <a class="btn btn-outline" href="/store">Browse the shop</a>
       </div>
       <OrderOptions heading="Ways to order" message="Hi, I’d like to send flowers in Limassol" />
       <Content />
-      <p style="margin-top: 2rem"><a class="btn wa-track" data-wa-item="delivery-page-bottom" href={wa}>Send flowers now</a></p>
+      <p style="margin-top: 2rem"><a class="btn wa-track" data-wa-item="delivery-page-bottom" href={wa} target="_blank" rel="noopener">Send flowers now</a></p>
     </div>
   </section>
   {popular.length > 0 && (

@@ -34,7 +34,7 @@ const mapEmbed = `https://www.google.com/maps?q=${encodeURIComponent(`${site.nam
         <h1>{home.heroTitle}</h1>
         <p class="hero-text">{home.heroText}</p>
         <div class="btn-row">
-          <a class="btn btn-light wa-track" data-wa-item="hero" href={waLink()}>Order on WhatsApp</a>
+          <a class="btn btn-light wa-track" data-wa-item="hero" href={waLink()} target="_blank" rel="noopener">Order on WhatsApp</a>
           <a class="btn btn-ghost-light" href="/store">Browse the shop</a>
         </div>
         <ul class="trust">
@@ -88,7 +88,7 @@ const mapEmbed = `https://www.google.com/maps?q=${encodeURIComponent(`${site.nam
           <p>{home.customText}</p>
         </div>
         <div class="band-actions">
-          <a class="btn wa-track" data-wa-item="custom-order" href={waLink('Hi, I’d like a custom bouquet')}>Message us on WhatsApp</a>
+          <a class="btn wa-track" data-wa-item="custom-order" href={waLink('Hi, I’d like a custom bouquet')} target="_blank" rel="noopener">Message us on WhatsApp</a>
           <a class="link-muted track-phone" href={telLink}>or call {site.phoneDisplay}</a>
         </div>
       </div>
@@ -110,7 +110,7 @@ const mapEmbed = `https://www.google.com/maps?q=${encodeURIComponent(`${site.nam
           <p class="num">02</p>
           <h3>Event flowers</h3>
           <p>Weddings, christenings and private dinners. We visit the venue, agree a palette with you and install the flowers on the day.</p>
-          <a class="link-underline wa-track" data-wa-item="event-quote" href={waLink('Hi, I’d like a quote for event flowers')}>Request a quote</a>
+          <a class="link-underline wa-track" data-wa-item="event-quote" href={waLink('Hi, I’d like a quote for event flowers')} target="_blank" rel="noopener">Request a quote</a>
         </article>
         <article>
           <p class="num">03</p>
@@ -141,7 +141,7 @@ const mapEmbed = `https://www.google.com/maps?q=${encodeURIComponent(`${site.nam
         </div>
         <div class="btn-row">
           <a class="btn btn-light" href={site.mapsUrl} target="_blank" rel="noopener">Get directions</a>
-          <a class="btn btn-ghost-light wa-track" data-wa-item="visit" href={waLink('Hi, I’d like to ask before I visit')}>Ask before you come</a>
+          <a class="btn btn-ghost-light wa-track" data-wa-item="visit" href={waLink('Hi, I’d like to ask before I visit')} target="_blank" rel="noopener">Ask before you come</a>
         </div>
       </div>
       <div class="map" data-map={mapEmbed}>
