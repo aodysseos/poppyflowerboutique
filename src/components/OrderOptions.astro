@@ -1,0 +1,30 @@
+---
+import { orderChannels, site } from '../lib/site';
+interface Props { message?: string; compact?: boolean; heading?: string }
+const { message, compact = false, heading } = Astro.props;
+const channels = orderChannels(message);
+const icons: Record<string, string> = {
+  whatsapp: '<path fill="currentColor" d="M16 3a13 13 0 0 0-11.2 19.6L3 29l6.6-1.7A13 13 0 1 0 16 3Zm0 23.7c-2 0-4-.5-5.7-1.6l-.4-.2-3.9 1 1-3.8-.3-.4A10.7 10.7 0 1 1 16 26.7Zm5.9-8c-.3-.2-1.9-1-2.2-1-.3-.2-.5-.2-.7.1l-1 1.3c-.2.2-.4.2-.7.1-.3-.2-1.4-.5-2.6-1.6-1-.9-1.6-1.9-1.8-2.2-.2-.3 0-.5.1-.6l.5-.6.3-.5c.1-.2 0-.4 0-.6l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.6 0-.9.4-.3.3-1.1 1.1-1.1 2.7s1.2 3.1 1.3 3.3c.2.2 2.3 3.5 5.5 4.9 2.7 1.1 3.3.9 3.9.8.6 0 1.9-.8 2.2-1.5.3-.8.3-1.4.2-1.5l-.7-.4Z"/>',
+  wolt: '<circle cx="16" cy="16" r="12" fill="none" stroke="currentColor" stroke-width="2.2"/><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M9.5 12.5l2.6 8 3.9-8 3.9 8 2.6-8"/>',
+  bolt: '<path fill="currentColor" d="M18.5 3 7 18h7.5L12.5 29 25 13h-7.6L18.5 3Z"/>',
+  phone: '<path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" d="M8 4h5l2 6-3 2a15 15 0 0 0 8 8l2-3 6 2v5a3 3 0 0 1-3 3A22 22 0 0 1 5 7a3 3 0 0 1 3-3Z"/>',
+};
+---
+<div class:list={['order-options', { compact }]}>
+  {heading && <p class="eyebrow">{heading}</p>}
+  <ul>
+    {channels.map((c) => (
+      <li class={`order-option order-${c.id}`}>
+        <a href={c.href} class:list={[{ 'wa-track': c.id === 'whatsapp' }, `track-${c.id}`]} data-wa-item={c.id === 'whatsapp' ? (message ?? 'order-options') : undefined} target={c.external ? '_blank' : undefined} rel={c.external ? 'noopener' : undefined}>
+          <span class="order-icon" aria-hidden="true"><svg viewBox="0 0 32 32" width="22" height="22" set:html={icons[c.id]} /></span>
+          <span class="order-body">
+            <strong>{c.name}</strong>
+            {!compact && <span class="order-text">{c.text}</span>}
+          </span>
+          <span class="order-cta">{c.cta} <span aria-hidden="true">→</span></span>
+        </a>
+      </li>
+    ))}
+  </ul>
+  {!compact && <p class="order-note">{site.ordering.delivery} · {site.ordering.payment}</p>}
+</div>

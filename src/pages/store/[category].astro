@@ -19,5 +19,5 @@ const ld = [
 ];
 ---
 <Base title={category.data.seoTitle || category.data.name} description={category.data.seoDescription || undefined} image={products[0]?.data.images[0].src} jsonLd={ld}>
-  <StoreListing products={products} current={category.id} heading={category.data.heading || category.data.name} intro={category.data.intro} />
+  <StoreListing products={products} current={category.id} heading={category.data.heading || category.data.name} intro={category.data.intro} eyebrow={category.data.name} />
 </Base>

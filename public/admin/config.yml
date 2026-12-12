@@ -94,6 +94,8 @@ collections:
       - { label: Name, name: name, widget: string }
       - { label: Page heading, name: heading, widget: string, required: false }
       - { label: Intro text, name: intro, widget: text, required: false }
+      - { label: 'Homepage tile tagline', name: tagline, widget: string, required: false, hint: 'e.g. “Soft pastels, boxes & baskets”' }
+      - { label: 'Homepage tile photo', name: image, widget: image, required: false, media_folder: /src/assets/site, public_folder: '', hint: 'Empty = first product photo in this category.' }
       - { label: Show in menu, name: showInMenu, widget: boolean, default: true }
       - { label: Menu order, name: order, widget: number, value_type: int, default: 10 }
       - { label: 'SEO title', name: seoTitle, widget: string, required: false }
@@ -107,16 +109,42 @@ collections:
         label: Homepage text
         file: src/data/home.json
         format: json
+        media_folder: /src/assets/site
+        public_folder: ''
         fields:
+          - { label: Hero photo, name: heroImage, widget: image }
           - { label: Hero small title, name: heroKicker, widget: string }
           - { label: Hero headline, name: heroTitle, widget: string }
           - { label: Hero text, name: heroText, widget: text }
+          - { label: Occasions small title, name: occasionsKicker, widget: string }
+          - { label: Occasions title, name: occasionsTitle, widget: string }
+          - { label: Occasions text, name: occasionsText, widget: text }
+          - { label: Featured small title, name: featuredKicker, widget: string }
+          - { label: Featured title, name: featuredTitle, widget: string, hint: 'Shows products ticked “Featured on homepage”.' }
           - { label: Custom order title, name: customTitle, widget: string }
           - { label: Custom order text, name: customText, widget: text }
-          - { label: Plants section title, name: plantsTitle, widget: string }
-          - { label: Plants section text, name: plantsText, widget: text }
+          - { label: Services small title, name: servicesKicker, widget: string }
+          - { label: Services title, name: servicesTitle, widget: string }
+          - { label: Visit small title, name: visitKicker, widget: string }
+          - { label: Visit text, name: visitText, widget: text }
+          - { label: Plants section title, name: plantsTitle, widget: string, required: false }
+          - { label: Plants section text, name: plantsText, widget: text, required: false }
           - { label: Instagram section title, name: instagramTitle, widget: string }
-          - { label: Instagram section text, name: instagramText, widget: text }
+      - name: instagram
+        label: Instagram posts (homepage)
+        file: src/data/instagram.json
+        format: json
+        media_folder: /src/assets/instagram
+        public_folder: ''
+        fields:
+          - label: Posts
+            name: posts
+            widget: list
+            hint: 'Up to 8. Save the photo from Instagram, upload it here and paste the post link.'
+            fields:
+              - { label: Photo, name: image, widget: image }
+              - { label: Post link, name: url, widget: string }
+              - { label: Description, name: alt, widget: string }
       - name: about
         label: About page
         file: src/content/pages/about.md
@@ -194,6 +222,14 @@ collections:
               - { label: 'Days (for Google)', name: dayCodes, widget: select, multiple: true, options: [Mo, Tu, We, Th, Fr, Sa, Su] }
               - { label: Opens, name: opens, widget: string, pattern: ['^\d\d:\d\d$', 'Use HH:MM'] }
               - { label: Closes, name: closes, widget: string, pattern: ['^\d\d:\d\d$', 'Use HH:MM'] }
+          - label: Ordering
+            name: ordering
+            widget: object
+            fields:
+              - { label: 'Wolt store link', name: wolt, widget: string, required: false, hint: 'Paste the link to your shop on wolt.com. Empty = Wolt button hidden.' }
+              - { label: 'Bolt Food store link', name: bolt, widget: string, required: false, hint: 'Paste the link to your shop on Bolt Food. Empty = Bolt button hidden.' }
+              - { label: Payment methods, name: payment, widget: string }
+              - { label: Delivery line, name: delivery, widget: string }
           - { label: Instagram URL, name: instagram, widget: string }
           - { label: Social profile links, name: socialLinks, widget: list }
           - label: Analytics

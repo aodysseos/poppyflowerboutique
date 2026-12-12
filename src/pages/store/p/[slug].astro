@@ -3,6 +3,8 @@ import { Image, getImage } from 'astro:assets';
 import { render } from 'astro:content';
 import Base from '../../../layouts/Base.astro';
 import ProductCard from '../../../components/ProductCard.astro';
+import OrderOptions from '../../../components/OrderOptions.astro';
+import { site as shop } from '../../../lib/site';
 import { getProducts, getCategories, formatPrice, isSoldOut, whatsappLink } from '../../../lib/products';
 
 export async function getStaticPaths() {
@@ -74,7 +76,12 @@ const ld = [
         <a class="btn btn-block wa-track" href={whatsappLink(product)} data-wa-item={d.title} data-wa-value={d.price ?? undefined}>
           {soldOut ? 'Ask about something similar' : 'Order on WhatsApp'}
         </a>
-        <p class="product-meta">Handcrafted in our Limassol boutique · Same-day delivery across Limassol · Call <a href="tel:+35725335513">25 335513</a></p>
+        <ul class="product-facts">
+          <li>{shop.ordering.delivery}</li>
+          <li>{shop.ordering.payment}</li>
+          <li>Handmade in our Limassol boutique – flowers may vary slightly with the season</li>
+        </ul>
+        <OrderOptions compact heading="Other ways to order" message={`Hi, I would like to order: ${d.title}${d.price ? ` (€${d.price})` : ''}`} />
       </div>
     </div>
     {related.length > 0 && (

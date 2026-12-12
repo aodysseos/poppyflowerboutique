@@ -15,7 +15,11 @@ Living away from family in Cyprus? Ordering from London, Manchester or anywhere 
 3. **You get a photo** of the finished arrangement before it leaves the shop.
 4. **We deliver it** to their door – with your personal message on a card.
 
-All prices are in euros (€). WhatsApp works the same from any country, so there's no need for an international call.
+All prices are in euros (€) and we accept cards, cash and Revolut. WhatsApp works the same from any country, so there's no need for an international call.
+
+## Order through Wolt or Bolt Food
+
+In Limassol and prefer an app? You can also find our ready-made bouquets and gifts on **Wolt** and **Bolt Food** – handy when you want to track the delivery to your door.
 
 ## Same-day delivery across Limassol
 

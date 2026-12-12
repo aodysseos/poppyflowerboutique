@@ -1,0 +1,34 @@
+---
+import site from '../data/site.json';
+interface Props { class?: string }
+const { class: cls } = Astro.props;
+---
+<span class:list={['open-status', cls]} data-open-status data-hours={JSON.stringify(site.hours)}>
+  <span class="dot" aria-hidden="true"></span><span data-text>Open {site.hours.map((h) => `${h.days} ${h.opens}–${h.closes}`).join(', ')}</span>
+</span>
+<script>
+  // Live "Open now / Closed" using the shop's local time (Cyprus), whatever the visitor's timezone
+  const DAYS = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
+  const NAMES: Record<string, string> = { Su: 'Sunday', Mo: 'Monday', Tu: 'Tuesday', We: 'Wednesday', Th: 'Thursday', Fr: 'Friday', Sa: 'Saturday' };
+  document.querySelectorAll<HTMLElement>('[data-open-status]').forEach((el) => {
+    const hours: { dayCodes: string[]; opens: string; closes: string }[] = JSON.parse(el.dataset.hours || '[]');
+    const parts = Object.fromEntries(
+      new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Nicosia', weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
+        .formatToParts(new Date()).map((p) => [p.type, p.value]),
+    );
+    const today = DAYS.findIndex((d) => parts.weekday.startsWith(d));
+    const now = `${parts.hour}:${parts.minute}`;
+    const slot = (i: number) => hours.find((h) => h.dayCodes.includes(DAYS[i % 7]));
+    const t = slot(today);
+    let text: string; let open = false;
+    if (t && now >= t.opens && now < t.closes) { open = true; text = `Open now · until ${t.closes}`; }
+    else if (t && now < t.opens) text = `Closed · opens today at ${t.opens}`;
+    else {
+      let i = 1; while (i < 7 && !slot(today + i)) i++;
+      const n = slot(today + i);
+      text = n ? `Closed · opens ${i === 1 ? 'tomorrow' : NAMES[DAYS[(today + i) % 7]]} at ${n.opens}` : 'Closed';
+    }
+    el.querySelector('[data-text]')!.textContent = text;
+    el.classList.toggle('is-open', open);
+  });
+</script>

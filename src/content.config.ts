@@ -33,6 +33,9 @@ const categories = defineCollection({
     intro: z.string().default(''),
     seoTitle: z.string().default(''),
     seoDescription: z.string().default(''),
+    /** Cover image file name in src/assets/site (falls back to the first product's photo) */
+    image: z.string().default(''),
+    tagline: z.string().default(''),
     showInMenu: z.boolean().default(true),
     order: z.number().default(0),
   }),

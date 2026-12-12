@@ -4,7 +4,7 @@ price: 430
 stock: null
 status: available
 categories: ["bouquets", "valentines-day", "birthdays"]
-featured: false
+featured: true
 order: 78
 images:
   - src: "../../assets/products/101-pink-luxurious-roses-1.jpg"

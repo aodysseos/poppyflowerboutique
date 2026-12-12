@@ -4,7 +4,7 @@ price: 50
 stock: null
 status: available
 categories: ["new-born-baby"]
-featured: false
+featured: true
 order: 20
 images:
   - src: "../../assets/products/new-born-teddy-bear-floral-box-1.jpg"

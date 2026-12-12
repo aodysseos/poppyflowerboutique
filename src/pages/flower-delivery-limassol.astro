@@ -2,6 +2,7 @@
 import { getEntry, render } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import ProductCard from '../components/ProductCard.astro';
+import OrderOptions from '../components/OrderOptions.astro';
 import { getProducts, isSoldOut } from '../lib/products';
 import site from '../data/site.json';
 import heroImg from '../assets/products/101-pink-luxurious-roses-1.jpg';
@@ -29,6 +30,7 @@ const ld = {
         <a class="btn wa-track" data-wa-item="delivery-page" href={wa}>Order on WhatsApp</a>
         <a class="btn btn-outline" href="/store">Browse the shop</a>
       </div>
+      <OrderOptions heading="Ways to order" message="Hi, I’d like to send flowers in Limassol" />
       <Content />
       <p style="margin-top: 2rem"><a class="btn wa-track" data-wa-item="delivery-page-bottom" href={wa}>Send flowers now</a></p>
     </div>

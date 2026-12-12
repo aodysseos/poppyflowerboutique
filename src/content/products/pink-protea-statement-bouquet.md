@@ -4,7 +4,7 @@ price: 100
 stock: null
 status: available
 categories: ["bouquets", "birthdays", "new-born-baby"]
-featured: false
+featured: true
 order: 70
 images:
   - src: "../../assets/products/pink-protea-statement-bouquet-1.jpg"

@@ -4,7 +4,7 @@ price: 130
 stock: null
 status: available
 categories: []
-featured: false
+featured: true
 order: 69
 images:
   - src: "../../assets/products/peony-lisianthus-bouquet-1.jpg"

@@ -1,7 +1,7 @@
 import { defineConfig, fontProviders } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 
-const fontFile = (pkg, file) => `./node_modules/@fontsource-variable/${pkg}/files/${file}`;
+const fontFile = (pkg, file, scope = '@fontsource-variable') => `./node_modules/${scope}/${pkg}/files/${file}`;
 
 export default defineConfig({
   site: 'https://www.poppyflowerboutique.cy',
@@ -14,22 +14,24 @@ export default defineConfig({
   fonts: [
     {
       provider: fontProviders.local(),
-      name: 'Playfair Display',
+      name: 'Instrument Serif',
       cssVariable: '--font-serif',
       fallbacks: ['Georgia', 'serif'],
       options: {
-        variants: [{ src: [fontFile('playfair-display', 'playfair-display-latin-wght-normal.woff2')], weight: '400 900', style: 'normal', display: 'swap' }],
+        variants: [
+          { src: [fontFile('instrument-serif', 'instrument-serif-latin-400-normal.woff2', '@fontsource')], weight: '400', style: 'normal', display: 'swap' },
+          { src: [fontFile('instrument-serif', 'instrument-serif-latin-400-italic.woff2', '@fontsource')], weight: '400', style: 'italic', display: 'swap' },
+        ],
       },
     },
     {
       provider: fontProviders.local(),
-      name: 'Lora',
+      name: 'Karla',
       cssVariable: '--font-body',
-      fallbacks: ['Georgia', 'serif'],
+      fallbacks: ['system-ui', 'sans-serif'],
       options: {
         variants: [
-          { src: [fontFile('lora', 'lora-latin-wght-normal.woff2')], weight: '400 700', style: 'normal', display: 'swap' },
-          { src: [fontFile('lora', 'lora-latin-wght-italic.woff2')], weight: '400 700', style: 'italic', display: 'swap' },
+          { src: [fontFile('karla', 'karla-latin-wght-normal.woff2')], weight: '200 800', style: 'normal', display: 'swap' },
         ],
       },
     },

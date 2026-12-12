@@ -4,7 +4,7 @@ price: 85
 stock: null
 status: available
 categories: ["bouquets", "birthdays", "new-born-baby"]
-featured: false
+featured: true
 order: 81
 images:
   - src: "../../assets/products/tropical-sunshine-hat-box-1.jpg"

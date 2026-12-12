@@ -2,95 +2,184 @@
 import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import ProductCard from '../components/ProductCard.astro';
-import { getProducts } from '../lib/products';
-import site from '../data/site.json';
+import OrderOptions from '../components/OrderOptions.astro';
+import OpenStatus from '../components/OpenStatus.astro';
+import { getProducts, getCategories } from '../lib/products';
+import { site, waLink, telLink, siteImage, instagramImage } from '../lib/site';
 import home from '../data/home.json';
-import hero from '../assets/site/hero.png';
-import tileBouquets from '../assets/site/collection-bouquets.jpg';
-import tilePlants from '../assets/site/collection-plants.jpg';
-import tileCelebrations from '../assets/products/101-pink-luxurious-roses-1.jpg';
-import svcBouquets from '../assets/site/home-service-1.jpg';
-import svcArr from '../assets/site/service-arrangements.jpg';
-import svcPlants from '../assets/site/home-service-2.jpg';
+import instagram from '../data/instagram.json';
+import fallbackHero from '../assets/site/hero.png';
+import storefront from '../assets/site/storefront.png';
 
 const products = await getProducts();
-const plants = products.filter((p) => p.data.categories.includes('plants')).slice(0, 4);
+const categories = (await getCategories()).filter((c) => c.data.showInMenu);
+const occasions = categories.map((c) => {
+  const inCat = products.filter((p) => p.data.categories.includes(c.id));
+  const prices = inCat.map((p) => p.data.price).filter((x): x is number => !!x);
+  return { c, image: siteImage(c.data.image) ?? inCat[0]?.data.images[0].src, from: prices.length ? Math.min(...prices) : null, count: inCat.length };
+}).filter((o) => o.count > 0 && o.image);
+let featured = products.filter((p) => p.data.featured);
+if (featured.length < 3) featured = [...featured, ...products.filter((p) => p.data.price && !p.data.featured)].slice(0, 6);
+featured = featured.slice(0, 6);
+const heroImg = siteImage(home.heroImage) ?? fallbackHero;
 const igHandle = new URL(site.instagram).pathname.split('/').filter(Boolean)[0];
-const featured = products.filter((p) => p.data.featured).slice(0, 8);
-const wa = `https://wa.me/${site.whatsapp}?text=${encodeURIComponent('Hi, I’d like to place an order')}`;
+const mapEmbed = `https://www.google.com/maps?q=${encodeURIComponent(`${site.name}, ${site.address.street}, ${site.address.city}`)}&output=embed`;
 ---
 <Base title={`${site.name} | ${site.tagline}`} fullTitle>
   <section class="hero">
-    <Image src={hero} alt="The Poppy Flower Boutique shop front in Limassol" class="hero-bg" widths={[768, 1376]} sizes="100vw" loading="eager" fetchpriority="high" />
+    <Image src={heroImg} alt="The Poppy Flower Boutique shop front in Limassol" class="hero-bg" widths={[768, 1280, 1439]} sizes="100vw" loading="eager" fetchpriority="high" />
     <div class="container">
       <div class="hero-copy">
-        <p class="kicker">{home.heroKicker}</p>
+        <p class="eyebrow eyebrow-light">{home.heroKicker}</p>
         <h1>{home.heroTitle}</h1>
-        <p>{home.heroText}</p>
+        <p class="hero-text">{home.heroText}</p>
         <div class="btn-row">
-          <a class="btn btn-light wa-track" data-wa-item="hero" href={wa}>Order on WhatsApp</a>
+          <a class="btn btn-light wa-track" data-wa-item="hero" href={waLink()}>Order on WhatsApp</a>
           <a class="btn btn-ghost-light" href="/store">Browse the shop</a>
+        </div>
+        <ul class="trust">
+          <li><OpenStatus /></li>
+          <li>{site.ordering.delivery}</li>
+          <li>{site.ordering.payment}</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-tight">
+    <div class="container">
+      <div class="section-head">
+        <div><p class="eyebrow">No online checkout needed</p><h2>How to order</h2></div>
+        <p class="section-aside">Choose what suits you – every bouquet is made by hand in our Limassol shop.</p>
+      </div>
+      <OrderOptions />
+    </div>
+  </section>
+
+  <section class="section section-alt" id="occasions">
+    <div class="container">
+      <div class="section-head">
+        <div><p class="eyebrow">{home.occasionsKicker}</p><h2>{home.occasionsTitle}</h2></div>
+        <p class="section-aside">{home.occasionsText}</p>
+      </div>
+      <div class="occasions">
+        {occasions.map(({ c, image, from }) => (
+          <a class="occasion" href={`/store/${c.id}`}>
+            <div class="occasion-img"><Image src={image!} alt={c.data.name} widths={[320, 480, 640]} sizes="(max-width: 640px) 70vw, 280px" /></div>
+            <h3>{c.data.name}</h3>
+            {c.data.tagline && <p class="occasion-tagline">{c.data.tagline}</p>}
+            <p class="occasion-price">{from ? `From €${from}` : 'Price on request'}</p>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-head">
+        <div><p class="eyebrow">{home.featuredKicker}</p><h2>{home.featuredTitle}</h2></div>
+        <a class="link-underline" href="/store">Shop all {products.length} pieces</a>
+      </div>
+      <div class="grid grid-3">{featured.map((p) => <ProductCard product={p} detailed />)}</div>
+      <div class="band">
+        <div>
+          <h2>{home.customTitle}</h2>
+          <p>{home.customText}</p>
+        </div>
+        <div class="band-actions">
+          <a class="btn wa-track" data-wa-item="custom-order" href={waLink('Hi, I’d like a custom bouquet')}>Message us on WhatsApp</a>
+          <a class="link-muted track-phone" href={telLink}>or call {site.phoneDisplay}</a>
         </div>
       </div>
     </div>
   </section>
 
+  <section class="section section-alt">
+    <div class="container">
+      <p class="eyebrow">{home.servicesKicker}</p>
+      <h2>{home.servicesTitle}</h2>
+      <div class="numbered">
+        <article>
+          <p class="num">01</p>
+          <h3>Bouquets &amp; arrangements</h3>
+          <p>Unusual flowers and textured foliage, handcrafted for your occasion, your space or your own idea.</p>
+          <a class="link-underline" href="/store/bouquets">See bouquets</a>
+        </article>
+        <article>
+          <p class="num">02</p>
+          <h3>Event flowers</h3>
+          <p>Weddings, christenings and private dinners. We visit the venue, agree a palette with you and install the flowers on the day.</p>
+          <a class="link-underline wa-track" data-wa-item="event-quote" href={waLink('Hi, I’d like a quote for event flowers')}>Request a quote</a>
+        </article>
+        <article>
+          <p class="num">03</p>
+          <h3>Plants &amp; plant arrangements</h3>
+          <p>Indoor and outdoor plants full of character, potted and styled for your home or office.</p>
+          <a class="link-underline" href="/store/plants">See plants</a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="visit" id="visit">
+    <div class="visit-grid">
+      <div class="visit-copy">
+        <p class="eyebrow eyebrow-light">{home.visitKicker}</p>
+        <h2>{site.address.street},<br />{site.address.city}</h2>
+        <p>{home.visitText}</p>
+        <div class="visit-info">
+          <div>
+            <p class="label">Opening hours</p>
+            <dl class="hours">{site.hours.map((h) => <><dt>{h.days}</dt><dd>{h.opens} – {h.closes}</dd></>)}</dl>
+            <p><OpenStatus /></p>
+          </div>
+          <div>
+            <p class="label">Get in touch</p>
+            <p><a href={telLink} class="track-phone">{site.phoneDisplay}</a><br /><a href={`mailto:${site.email}`}>{site.email}</a></p>
+          </div>
+        </div>
+        <div class="btn-row">
+          <a class="btn btn-light" href={site.mapsUrl} target="_blank" rel="noopener">Get directions</a>
+          <a class="btn btn-ghost-light wa-track" data-wa-item="visit" href={waLink('Hi, I’d like to ask before I visit')}>Ask before you come</a>
+        </div>
+      </div>
+      <div class="map" data-map={mapEmbed}>
+        <Image src={storefront} alt="" widths={[480, 800]} sizes="(max-width: 860px) 100vw, 50vw" class="map-cover" />
+        <button type="button" class="btn btn-light map-btn">Show map</button>
+        <p class="map-note">Loads Google Maps</p>
+      </div>
+    </div>
+  </section>
+
   <section class="section">
     <div class="container">
-      <h2 class="center">Our Collections</h2>
-      <p class="center lead">Handcrafted bouquets, plants and gifts from our florist in Limassol, with <a href="/flower-delivery-limassol">same-day flower delivery</a> – including orders from the UK and abroad.</p>
-      <div class="tiles">
-        <a class="tile" href="/store/bouquets"><Image src={tileBouquets} alt="Flower bouquets" widths={[400, 600]} sizes="(max-width: 800px) 100vw, 380px" /><span>Bouquets</span></a>
-        <a class="tile" href="/store/plants"><Image src={tilePlants} alt="Indoor and outdoor plants" widths={[400, 600]} sizes="(max-width: 800px) 100vw, 380px" /><span>Plants</span></a>
-        <a class="tile" href="/store/birthdays"><Image src={tileCelebrations} alt="Birthday and celebration flowers" widths={[400, 600]} sizes="(max-width: 800px) 100vw, 380px" /><span>Celebrations</span></a>
+      <div class="section-head">
+        <div><p class="eyebrow">@{igHandle}</p><h2>{home.instagramTitle}</h2></div>
+        <a class="link-underline" href={site.instagram} target="_blank" rel="noopener">Follow us</a>
       </div>
-    </div>
-  </section>
-
-  <section class="container">
-    <div class="band">
-      <h2>{home.customTitle}</h2>
-      <div>
-        <p>{home.customText}</p>
-        <a class="btn wa-track" data-wa-item="custom-order" href={wa}>Message us on WhatsApp</a>
+      <div class="ig-grid">
+        {instagram.posts.map((p) => {
+          const img = instagramImage(p.image);
+          return img && (
+            <a href={p.url} target="_blank" rel="noopener" class="ig-post" aria-label={`Instagram post: ${p.alt}`}>
+              <Image src={img} alt={p.alt} widths={[240, 400]} sizes="(max-width: 640px) 50vw, 280px" />
+            </a>
+          );
+        })}
       </div>
-    </div>
-  </section>
-
-  {featured.length > 0 && (
-    <section class="section">
-      <div class="container">
-        <h2 class="center">Featured</h2>
-        <div class="grid">{featured.map((p) => <ProductCard product={p} />)}</div>
-      </div>
-    </section>
-  )}
-
-  <section class="section section-alt" style="margin-top: clamp(56px, 8vw, 100px)">
-    <div class="container">
-      <h2 class="center">{home.plantsTitle}</h2>
-      <p class="center lead">{home.plantsText}</p>
-      <div class="grid">{plants.map((p) => <ProductCard product={p} />)}</div>
-      <p class="center" style="margin-top: 40px"><a class="btn btn-outline" href="/store/plants">Browse the collection</a></p>
-    </div>
-  </section>
-
-  <section class="section">
-    <div class="container">
-      <h2 class="center">Our Services</h2>
-      <div class="tiles">
-        <a class="tile" href="/services"><Image src={svcBouquets} alt="Handcrafted bouquets" widths={[400, 600]} sizes="(max-width: 800px) 100vw, 380px" /><span>Bouquets</span></a>
-        <a class="tile" href="/services"><Image src={svcArr} alt="Flower arrangements" widths={[400, 600]} sizes="(max-width: 800px) 100vw, 380px" /><span>Flower arrangements</span></a>
-        <a class="tile" href="/services"><Image src={svcPlants} alt="Plant arrangements" widths={[400, 600]} sizes="(max-width: 800px) 100vw, 380px" /><span>Plant arrangements</span></a>
-      </div>
-    </div>
-  </section>
-
-  <section class="section section-alt center">
-    <div class="container">
-      <h2>{home.instagramTitle}</h2>
-      <p class="lead">{home.instagramText}</p>
-      <a class="btn" href={site.instagram} target="_blank" rel="noopener">@{igHandle}</a>
     </div>
   </section>
 </Base>
+
+<script>
+  // Load Google Maps only when asked (faster page, no Google cookies until then)
+  document.querySelectorAll<HTMLElement>('[data-map]').forEach((box) =>
+    box.querySelector('button')?.addEventListener('click', () => {
+      const f = document.createElement('iframe');
+      f.src = box.dataset.map!; f.title = 'Map showing Poppy Flower Boutique'; f.loading = 'lazy';
+      f.referrerPolicy = 'no-referrer-when-downgrade'; f.allowFullscreen = true;
+      box.replaceChildren(f); box.classList.add('map-loaded');
+    }),
+  );
+</script>

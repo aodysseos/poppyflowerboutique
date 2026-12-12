@@ -14,15 +14,42 @@
   },
   "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Poppy+Flower+Boutique+Chrysanthou+Mylona+16E+Limassol",
   "hours": [
-    { "days": "Monday – Saturday", "dayCodes": ["Mo", "Tu", "We", "Th", "Fr", "Sa"], "opens": "09:00", "closes": "20:00" },
-    { "days": "Sunday", "dayCodes": ["Su"], "opens": "09:00", "closes": "14:00" }
+    {
+      "days": "Monday – Saturday",
+      "dayCodes": [
+        "Mo",
+        "Tu",
+        "We",
+        "Th",
+        "Fr",
+        "Sa"
+      ],
+      "opens": "09:00",
+      "closes": "20:00"
+    },
+    {
+      "days": "Sunday",
+      "dayCodes": [
+        "Su"
+      ],
+      "opens": "09:00",
+      "closes": "14:00"
+    }
   ],
   "instagram": "https://www.instagram.com/flowerboutique_limassol/",
-  "socialLinks": ["https://www.instagram.com/flowerboutique_limassol/"],
-  "announcement": "",
+  "socialLinks": [
+    "https://www.instagram.com/flowerboutique_limassol/"
+  ],
+  "announcement": "Same-day flower delivery across Limassol · Order on WhatsApp, Wolt or Bolt Food",
   "analytics": {
     "ga4Id": "",
     "googleAdsId": "AW-17706463346",
     "googleSiteVerification": ""
+  },
+  "ordering": {
+    "wolt": "",
+    "bolt": "",
+    "payment": "Cards, cash & Revolut",
+    "delivery": "Same-day delivery across Limassol"
   }
 }

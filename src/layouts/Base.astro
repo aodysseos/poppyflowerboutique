@@ -9,6 +9,8 @@ import logoFull from '../assets/site/logo-full.svg?raw';
 import ogDefault from '../assets/site/storefront.png';
 import { getImage } from 'astro:assets';
 import ConsentBanner from '../components/ConsentBanner.astro';
+import OpenStatus from '../components/OpenStatus.astro';
+import { orderChannels, telLink } from '../lib/site';
 
 interface Props {
   title: string;              // page title (without brand), or full title if fullTitle
@@ -101,7 +103,9 @@ const path = cleanPath;
       <>
         <script is:inline define:vars={{ ga4Id, googleAdsId }}>
           // Only track on the real domain – never on test/preview sites or localhost
-          if (location.hostname !== 'www.poppyflowerboutique.cy') { ga4Id = ''; googleAdsId = ''; }
+          var live = location.hostname === 'www.poppyflowerboutique.cy';
+          var ga = live ? ga4Id : '';
+          var ads = live ? googleAdsId : '';
           window.dataLayer = window.dataLayer || [];
           function gtag(){dataLayer.push(arguments);}
           window.gtag = gtag;
@@ -113,13 +117,13 @@ const path = cleanPath;
             ad_storage: granted, ad_user_data: granted, ad_personalization: granted,
             analytics_storage: granted, wait_for_update: 500
           });
-          if (ga4Id || googleAdsId) {
+          if (ga || ads) {
             gtag('js', new Date());
-            if (ga4Id) gtag('config', ga4Id);
-            if (googleAdsId) gtag('config', googleAdsId);
+            if (ga) gtag('config', ga);
+            if (ads) gtag('config', ads);
             var s = document.createElement('script');
             s.async = true;
-            s.src = 'https://www.googletagmanager.com/gtag/js?id=' + (ga4Id || googleAdsId);
+            s.src = 'https://www.googletagmanager.com/gtag/js?id=' + (ga || ads);
             document.head.appendChild(s);
           }
         </script>
@@ -148,6 +152,7 @@ const path = cleanPath;
         </nav>
         <a href="/" class="logo" aria-label={`${site.name} – home`}><Fragment set:html={logoIcon} /></a>
         <div class="header-actions">
+          <a href={telLink} class="header-phone track-phone">{site.phoneDisplay}</a>
           <a href={site.instagram} class="header-instagram" target="_blank" rel="noopener" aria-label="Instagram">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg>
           </a>
@@ -168,8 +173,9 @@ const path = cleanPath;
           </ul>
           <div class="mobile-menu-contact">
             <a class="btn btn-light btn-block wa-track" data-wa-item="mobile-menu" href={waLink}>Order on WhatsApp</a>
+            {orderChannels().filter((c) => c.id === 'wolt' || c.id === 'bolt').map((c) => <a class={`btn btn-ghost-light btn-block track-${c.id}`} href={c.href} target="_blank" rel="noopener">{c.cta}</a>)}
             <a class="btn btn-ghost-light btn-block" href={`tel:${site.phone.replace(/\s/g, '')}`}>Call {site.phoneDisplay}</a>
-            <p>{site.address.street}, {site.address.city}<br />{site.hours.map((h) => <span>{h.days}: {h.opens}–{h.closes}<br /></span>)}</p>
+            <p><OpenStatus /><br />{site.address.street}, {site.address.city}<br />{site.hours.map((h) => <span>{h.days}: {h.opens}–{h.closes}<br /></span>)}</p>
             <a href={site.instagram} target="_blank" rel="noopener">Instagram</a>
           </div>
         </nav>
@@ -180,33 +186,40 @@ const path = cleanPath;
 
     <footer class="site-footer">
       <div class="container footer-grid">
-        <div>
+        <div class="footer-brand">
           <a href="/" class="footer-logo" aria-label={`${site.name} – home`}><Fragment set:html={logoFull} /></a>
+          <p>A flower boutique in central Limassol. Bouquets, plants and arrangements made by hand, with same-day delivery across the city.</p>
+          <a href={site.instagram} target="_blank" rel="noopener" class="footer-social">Instagram ↗</a>
         </div>
         <div>
-          <h2>Location</h2>
-          <p><a href={site.mapsUrl} target="_blank" rel="noopener">{site.address.street}<br />{site.address.city} {site.address.postalCode}</a></p>
+          <h2>Shop</h2>
+          <ul class="footer-links">
+            {categories.map((c) => <li><a href={`/store/${c.id}`}>{c.data.name}</a></li>)}
+            <li><a href="/store">Shop all</a></li>
+          </ul>
         </div>
         <div>
-          <h2>Opening hours</h2>
+          <h2>Order &amp; delivery</h2>
+          <ul class="footer-links">
+            {orderChannels().filter((c) => c.id !== 'phone').map((c) => <li><a href={c.href} target="_blank" rel="noopener" class:list={[{ 'wa-track': c.id === 'whatsapp' }, `track-${c.id}`]} data-wa-item="footer">{c.id === 'whatsapp' ? 'Order on WhatsApp' : c.cta}</a></li>)}
+            <li><a href="/flower-delivery-limassol">Flower delivery in Limassol</a></li>
+            <li><a href="/services">Event flowers</a></li>
+          </ul>
+          <p class="footer-small">{site.ordering.payment}</p>
+        </div>
+        <div>
+          <h2>Visit</h2>
+          <p><a href={site.mapsUrl} target="_blank" rel="noopener">{site.address.street}<br />{site.address.city} {site.address.postalCode}, Cyprus</a></p>
           <dl class="hours">
             {site.hours.map((h) => <><dt>{h.days}</dt><dd>{h.opens} – {h.closes}</dd></>)}
           </dl>
-        </div>
-        <div>
-          <h2>Contact</h2>
-          <p>
-            <a href={`mailto:${site.email}`}>{site.email}</a><br />
-            <a href={`tel:${site.phone.replace(/\s/g, '')}`}>{site.phoneDisplay}</a><br />
-            <a href="/flower-delivery-limassol">Flower delivery in Limassol</a><br />
-            <a href={waLink} class="wa-track" data-wa-item="footer">WhatsApp</a>{' · '}
-            <a href={site.instagram} target="_blank" rel="noopener">Instagram</a>
-          </p>
+          <p class="footer-status"><OpenStatus /></p>
+          <p><a href={telLink} class="track-phone">{site.phoneDisplay}</a><br /><a href={`mailto:${site.email}`}>{site.email}</a></p>
         </div>
       </div>
       <div class="container footer-bottom">
         <span>© {new Date().getFullYear()} {site.name}, Limassol</span>
-        <span><a href="/privacy">Privacy &amp; cookies</a> · <button type="button" class="linklike" data-consent-open>Cookie settings</button></span>
+        <span><a href="/about">About</a> · <a href="/privacy">Privacy &amp; cookies</a> · <button type="button" class="linklike" data-consent-open>Cookie settings</button></span>
       </div>
     </footer>
 
@@ -238,10 +251,11 @@ const path = cleanPath;
     <script>
       // Track WhatsApp clicks as GA4 leads (shows up in GA4 & can be imported into Google Ads)
       document.addEventListener('click', (e) => {
-        const a = (e.target as HTMLElement).closest('a.wa-track') as HTMLAnchorElement | null;
+        const a = (e.target as HTMLElement).closest('a.wa-track, a.track-wolt, a.track-bolt, a.track-phone') as HTMLAnchorElement | null;
         if (!a || typeof (window as any).gtag !== 'function') return;
+        const method = a.classList.contains('track-wolt') ? 'wolt' : a.classList.contains('track-bolt') ? 'bolt' : a.classList.contains('track-phone') ? 'phone' : 'whatsapp';
         (window as any).gtag('event', 'generate_lead', {
-          method: 'whatsapp',
+          method,
           item_name: a.dataset.waItem || '',
           value: a.dataset.waValue ? Number(a.dataset.waValue) : undefined,
           currency: 'EUR',

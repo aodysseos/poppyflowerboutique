@@ -1,17 +1,27 @@
 ---
 import { Image } from 'astro:assets';
 import { type Product, formatPrice, isSoldOut } from '../lib/products';
-interface Props { product: Product; eager?: boolean; headingLevel?: 2 | 3 }
-const { product, eager = false, headingLevel = 3 } = Astro.props;
+interface Props { product: Product; eager?: boolean; headingLevel?: 2 | 3; detailed?: boolean }
+const { product, eager = false, headingLevel = 3, detailed = false } = Astro.props;
 const H = `h${headingLevel}` as 'h2' | 'h3';
-const img = product.data.images[0];
-const low = product.data.stock != null && product.data.stock > 0 && product.data.stock <= 3;
+const d = product.data;
+const img = d.images[0];
+const soldOut = isSoldOut(product);
+const low = d.stock != null && d.stock > 0 && d.stock <= 3;
+const stockLine = soldOut ? 'Sold out' : low ? `Only ${d.stock} left in store` : d.stock != null ? 'In store now' : 'Made to order';
 ---
-<a class="card" href={`/store/p/${product.id}`}>
+<a class:list={['card', { 'card-detailed': detailed }]} href={`/store/p/${product.id}`}
+  data-title={d.title.toLowerCase()} data-tags={[...d.tags, ...d.categories].join(' ').toLowerCase()} data-price={d.price ?? ''} data-order={d.order}>
   <div class="card-img">
-    <Image src={img.src} alt={img.alt || product.data.title} widths={[320, 480, 640]} sizes="(max-width: 600px) 50vw, 280px" loading={eager ? 'eager' : 'lazy'} />
-    {isSoldOut(product) ? <span class="badge badge-muted">Sold out</span> : low && <span class="badge">Only {product.data.stock} left</span>}
+    <Image src={img.src} alt={img.alt || d.title} widths={[320, 480, 640]} sizes="(max-width: 640px) 50vw, (max-width: 1100px) 33vw, 380px" loading={eager ? 'eager' : 'lazy'} />
+    {soldOut ? <span class="badge badge-muted">Sold out</span> : low && <span class="badge">Only {d.stock} left</span>}
   </div>
-  <H class="card-title">{product.data.title}</H>
-  <span class="price">{formatPrice(product)}</span>
+  <div class="card-body">
+    <div class="card-head">
+      <H class="card-title">{d.title}</H>
+      <span class="price">{formatPrice(product)}</span>
+    </div>
+    {detailed && d.summary && <p class="card-blurb">{d.summary}</p>}
+    {detailed && <p class="card-stock">{stockLine}</p>}
+  </div>
 </a>

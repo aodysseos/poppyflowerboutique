@@ -1,19 +1,102 @@
 ---
 import ProductCard from './ProductCard.astro';
+import OrderOptions from './OrderOptions.astro';
 import { getCategories, type Product } from '../lib/products';
-interface Props { products: Product[]; current?: string; heading: string; intro?: string }
-const { products, current, heading, intro } = Astro.props;
+interface Props { products: Product[]; current?: string; heading: string; intro?: string; eyebrow?: string }
+const { products, current, heading, intro, eyebrow = 'Shop' } = Astro.props;
 const categories = await getCategories();
+const priced = products.filter((p) => p.data.price).length;
 ---
-<section class="section" style="padding-top: 48px">
+<section class="section" style="padding-top: 44px">
   <div class="container">
-    <h1 class="center">{heading}</h1>
-    {intro && <p class="center lead">{intro}</p>}
+    <div class="shop-head">
+      <p class="eyebrow">{eyebrow}</p>
+      <h1>{heading}</h1>
+      {intro && <p class="lead-left">{intro}</p>}
+    </div>
     <nav class="filters" aria-label="Shop categories">
       <a href="/store" aria-current={!current ? 'page' : undefined}>All</a>
       {categories.map((c) => <a href={`/store/${c.id}`} aria-current={current === c.id ? 'page' : undefined}>{c.data.name}</a>)}
     </nav>
-    <div class="grid">{products.map((p, i) => <ProductCard product={p} eager={i < 4} headingLevel={2} />)}</div>
+    <div class="shop-tools" data-shop-tools>
+      <label class="search">
+        <span class="visually-hidden">Search products</span>
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <input type="search" placeholder="Search roses, tulips, hat box…" data-search autocomplete="off" />
+      </label>
+      {priced > 0 && (
+        <div class="price-chips" role="group" aria-label="Price">
+          <button type="button" data-price-range="" aria-pressed="true">Any price</button>
+          <button type="button" data-price-range="0-50" aria-pressed="false">Under €50</button>
+          <button type="button" data-price-range="50-100" aria-pressed="false">€50–100</button>
+          <button type="button" data-price-range="100-99999" aria-pressed="false">€100+</button>
+        </div>
+      )}
+      <label class="sort">
+        <span>Sort</span>
+        <select data-sort>
+          <option value="featured">Featured</option>
+          <option value="price-asc">Price: low to high</option>
+          <option value="price-desc">Price: high to low</option>
+          <option value="name">Name A–Z</option>
+        </select>
+      </label>
+    </div>
+    <p class="result-count" aria-live="polite" data-count>{products.length} {products.length === 1 ? 'piece' : 'pieces'}</p>
+    <div class="grid" data-grid>{products.map((p, i) => <ProductCard product={p} eager={i < 4} headingLevel={2} />)}</div>
+    <div class="empty" data-empty hidden>
+      <p>Nothing matches that search – but we can make it for you.</p>
+    </div>
     {products.length === 0 && <p class="center">New pieces coming soon – message us on WhatsApp for custom orders.</p>}
+    <div class="shop-order">
+      <h2>Can't find what you're looking for?</h2>
+      <p>Every bouquet is handmade, so we can create something just for you.</p>
+      <OrderOptions compact />
+    </div>
   </div>
 </section>
+<script>
+  const tools = document.querySelector<HTMLElement>('[data-shop-tools]');
+  const grid = document.querySelector<HTMLElement>('[data-grid]');
+  if (tools && grid) {
+    const cards = [...grid.querySelectorAll<HTMLElement>('.card')];
+    const search = tools.querySelector<HTMLInputElement>('[data-search]')!;
+    const sort = tools.querySelector<HTMLSelectElement>('[data-sort]')!;
+    const chips = [...tools.querySelectorAll<HTMLButtonElement>('[data-price-range]')];
+    const count = document.querySelector<HTMLElement>('[data-count]')!;
+    const empty = document.querySelector<HTMLElement>('[data-empty]')!;
+    let range = '';
+    const price = (c: HTMLElement) => (c.dataset.price ? Number(c.dataset.price) : NaN);
+    const apply = () => {
+      const q = search.value.trim().toLowerCase();
+      const [min, max] = range ? range.split('-').map(Number) : [NaN, NaN];
+      let shown = 0;
+      for (const c of cards) {
+        const p = price(c);
+        const ok = (!q || q.split(/\s+/).every((w) => c.dataset.title!.includes(w) || c.dataset.tags!.includes(w)))
+          && (!range || (!isNaN(p) && p >= min && p < max));
+        c.hidden = !ok; if (ok) shown++;
+      }
+      const s = sort.value;
+      const sorted = [...cards].sort((a, b) => {
+        if (s === 'name') return a.dataset.title!.localeCompare(b.dataset.title!);
+        if (s.startsWith('price')) {
+          const pa = price(a), pb = price(b);
+          if (isNaN(pa) !== isNaN(pb)) return isNaN(pa) ? 1 : -1; // "price on request" last
+          return s === 'price-asc' ? pa - pb : pb - pa;
+        }
+        return cards.indexOf(a) - cards.indexOf(b);
+      });
+      grid.append(...sorted);
+      count.textContent = `${shown} ${shown === 1 ? 'piece' : 'pieces'}`;
+      empty.hidden = shown !== 0;
+    };
+    search.addEventListener('input', apply);
+    sort.addEventListener('change', apply);
+    chips.forEach((b) => b.addEventListener('click', () => {
+      range = b.dataset.priceRange || '';
+      chips.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      apply();
+    }));
+  }
+</script>

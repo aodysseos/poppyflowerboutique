@@ -1,0 +1,12 @@
+{
+  "posts": [
+    { "image": "post-1.jpg", "url": "https://www.instagram.com/p/DYzRWxHMdUZ/", "alt": "Bouquet – find your flowers at Poppy or order on Wolt and Bolt" },
+    { "image": "post-2.jpg", "url": "https://www.instagram.com/p/DYO8fNIAC3t/", "alt": "Flower arrangement for the home" },
+    { "image": "post-3.jpg", "url": "https://www.instagram.com/p/DX6p0Awj_AS/", "alt": "Mother's Day flowers" },
+    { "image": "post-4.jpg", "url": "https://www.instagram.com/p/DXv6Xg8k4cp/", "alt": "May Day floral wreaths" },
+    { "image": "post-5.jpg", "url": "https://www.instagram.com/p/DXozodzFdWp/", "alt": "Secret Elegance bouquet" },
+    { "image": "post-6.jpg", "url": "https://www.instagram.com/p/DXgksq5juoJ/", "alt": "Tips to make your flowers last longer" },
+    { "image": "post-7.jpg", "url": "https://www.instagram.com/p/DXWQth6Ecai/", "alt": "Gift bouquet" },
+    { "image": "post-8.jpg", "url": "https://www.instagram.com/p/DW8qfavEnaN/", "alt": "Easter flowers" }
+  ]
+}

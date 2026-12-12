@@ -4,7 +4,7 @@ price: 170
 stock: null
 status: available
 categories: ["christmas"]
-featured: false
+featured: true
 order: 10
 images:
   - src: "../../assets/products/holiday-joy-centerpiece-1.jpg"
