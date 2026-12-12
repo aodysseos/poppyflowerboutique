@@ -101,7 +101,9 @@ const path = cleanPath;
       <>
         <script is:inline define:vars={{ ga4Id, googleAdsId }}>
           // Only track on the real domain – never on test/preview sites or localhost
-          if (location.hostname !== 'www.poppyflowerboutique.cy') { ga4Id = ''; googleAdsId = ''; }
+          var live = location.hostname === 'www.poppyflowerboutique.cy';
+          var ga = live ? ga4Id : '';
+          var ads = live ? googleAdsId : '';
           window.dataLayer = window.dataLayer || [];
           function gtag(){dataLayer.push(arguments);}
           window.gtag = gtag;
@@ -113,13 +115,13 @@ const path = cleanPath;
             ad_storage: granted, ad_user_data: granted, ad_personalization: granted,
             analytics_storage: granted, wait_for_update: 500
           });
-          if (ga4Id || googleAdsId) {
+          if (ga || ads) {
             gtag('js', new Date());
-            if (ga4Id) gtag('config', ga4Id);
-            if (googleAdsId) gtag('config', googleAdsId);
+            if (ga) gtag('config', ga);
+            if (ads) gtag('config', ads);
             var s = document.createElement('script');
             s.async = true;
-            s.src = 'https://www.googletagmanager.com/gtag/js?id=' + (ga4Id || googleAdsId);
+            s.src = 'https://www.googletagmanager.com/gtag/js?id=' + (ga || ads);
             document.head.appendChild(s);
           }
         </script>
