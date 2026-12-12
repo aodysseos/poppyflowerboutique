@@ -1,0 +1,83 @@
+# Poppy Flower Boutique – website
+
+The site is static, built with [Astro](https://astro.build). It's hosted free on Netlify and edited through a free admin panel at **/admin** ([Sveltia CMS](https://github.com/sveltia/sveltia-cms)).
+It costs €0 a month, apart from the yearly `.cy` domain renewal.
+
+| What | Where |
+|---|---|
+| Products (79 migrated) | `src/content/products/*.md` |
+| Product photos | `src/assets/products/` |
+| Shop categories | `src/content/categories/*.json` |
+| Homepage / Services text | `src/data/home.json`, `src/data/services.json` |
+| About / Privacy text | `src/content/pages/*.md` |
+| Phone, WhatsApp, hours, address, analytics IDs | `src/data/site.json` |
+| Redirects, caching | `netlify.toml` |
+
+## Daily use: managing products and stock
+
+1. Go to **https://www.poppyflowerboutique.cy/admin** and sign in with GitHub.
+2. **Products → New Product**: add a name, price, photos, categories and a description, then click **Save**.
+3. The site rebuilds itself and the change is live in about 1 minute.
+
+Stock rules:
+- **Stock empty**: unlimited, for made-to-order items.
+- **Stock = 0**: the product shows a *Sold out* label and its WhatsApp button changes to "Ask about something similar".
+- **Stock 1–3**: the product shows *Only X left*.
+- **Status → Hidden**: the product is removed from the site and the sitemap, but kept in the admin for later.
+- **Price empty**: the product shows *Price on request*.
+
+Seasonal categories: in **Shop categories**, tick or untick *Show in menu*. For example, show Valentine's Day in January and hide Christmas.
+Announcement bar: **Business settings → Announcement bar**.
+
+## SEO: what was preserved
+
+- **The same URLs** as on Squarespace (`/about`, `/services`, `/store`, `/store/bouquets`, `/store/p/olive-plant`, …), so Google's index and backlinks keep working.
+- 301 redirects for `/home`, `/home-1` and `/cart`. The bare domain redirects to `www`.
+- Every page title, meta description and per-product SEO title and description was copied over.
+- Added beyond what Squarespace had:
+  - `Florist` (LocalBusiness) structured data with address, phone and opening hours
+  - `Product` + `Offer` data on priced products
+  - `BreadcrumbList` structured data
+  - self-referencing canonicals (Squarespace pointed every category page's canonical at `/store`, which was a bug)
+  - SEO text for the category pages
+  - XML sitemap at `/sitemap-index.xml` and a `robots.txt`
+- Images are converted to WebP at responsive sizes and fonts are self-hosted. Pages are static HTML, so they are much faster than Squarespace, which helps rankings.
+
+## Analytics
+
+- **Google Ads tag `AW-17706463346`**: kept.
+- **Google Analytics 4**: create a property at analytics.google.com, then paste the `G-…` ID into **Admin → Business settings → Analytics**.
+- Both run under **Google Consent Mode v2** with a cookie banner, as GDPR requires.
+- Every WhatsApp button click is sent to GA4 as a `generate_lead` event, including which product was clicked. Mark it as a *key event* in GA4 and import it into Google Ads as a conversion.
+
+## Go-live checklist
+
+1. **Before switching:** in Squarespace, keep the subscription active until the new site is live.
+2. Push this repo to GitHub, then in Netlify use **Add new site → Import from GitHub** (the build settings come from `netlify.toml`).
+3. In `public/admin/config.yml`, set `repo: <your-github-user>/<repo-name>`.
+4. Set up admin login:
+   1. On GitHub, go to **Settings → Developer settings → OAuth Apps → New**.
+   2. Set the callback URL to `https://api.netlify.com/auth/done`.
+   3. In Netlify, go to **Project configuration → Access & security → OAuth → Install provider → GitHub**, and paste the Client ID and Secret.
+5. In Netlify, go to **Domain management** and add `www.poppyflowerboutique.cy` and `poppyflowerboutique.cy`.
+6. At your **.cy domain registrar** (where the domain's DNS is managed):
+   - `www` → CNAME → `<your-site>.netlify.app`
+   - apex `@` → A → `75.2.60.5`
+   - Remove the old Squarespace records.
+
+   Netlify then issues HTTPS automatically.
+7. **Google Search Console:**
+   1. Verify the domain with a DNS TXT record. If it's already verified, nothing changes.
+   2. Submit `https://www.poppyflowerboutique.cy/sitemap-index.xml`.
+   3. Use *URL inspection* on the homepage and a few products to request indexing.
+8. **Google Business Profile:** check that the website link is still `https://www.poppyflowerboutique.cy`.
+9. Watch Search Console → *Pages* for 2–4 weeks for any 404s, and add redirects in `netlify.toml` if needed.
+10. Then cancel Squarespace. Do **not** transfer or cancel the domain itself if Squarespace manages it: move its DNS first.
+
+## Local development
+
+```sh
+npm install
+npm run dev      # http://localhost:4321
+npm run build    # outputs to dist/
+```
