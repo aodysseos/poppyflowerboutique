@@ -13,6 +13,29 @@ It costs €0 a month, apart from the yearly `.cy` domain renewal.
 | Phone, WhatsApp, hours, address, analytics IDs | `src/data/site.json` |
 | Redirects, caching | `netlify.toml` |
 
+## Hosting: recommended setup
+
+**Cloudflare Pages (free)** serves the HTML, images and fonts together from Cloudflare's edge network. Cloudflare lists a data centre in Nicosia, plus London and many sites around the eastern Mediterranean.
+- Everything comes from one domain, so the browser needs only one connection.
+- There is no bandwidth cap on the free plan.
+- The site also works unchanged on Netlify: `public/_redirects` and `public/_headers` are read by both hosts.
+
+Cloudflare Pages build settings:
+- Framework preset: **Astro**
+- Build command: `npm run build`
+- Output directory: `dist`
+- Environment variable: `NODE_VERSION=22`
+
+Separate image hosting (Google Cloud Storage, an image CDN) is **not** needed and would be slower, because it adds a second domain to connect to.
+
+Measured with Lighthouse (mobile, simulated slow 4G):
+
+| Page | Performance | SEO | Accessibility | Layout shift |
+|---|---|---|---|---|
+| Home | 100 | 100 | 100 | 0 |
+| Shop | 100 | 100 | 96 | 0 |
+| Product | 100 | 100 | 97 | 0 |
+
 ## Daily use: managing products and stock
 
 1. Go to **https://www.poppyflowerboutique.cy/admin** and sign in with GitHub.
