@@ -17,8 +17,8 @@
     { "days": "Monday – Saturday", "dayCodes": ["Mo", "Tu", "We", "Th", "Fr", "Sa"], "opens": "09:00", "closes": "20:00" },
     { "days": "Sunday", "dayCodes": ["Su"], "opens": "09:00", "closes": "14:00" }
   ],
-  "instagram": "https://www.instagram.com/poppy.flower.boutique.limassol/",
-  "socialLinks": ["https://www.instagram.com/poppy.flower.boutique.limassol/"],
+  "instagram": "https://www.instagram.com/flowerboutique_limassol/",
+  "socialLinks": ["https://www.instagram.com/flowerboutique_limassol/"],
   "announcement": "",
   "analytics": {
     "ga4Id": "",

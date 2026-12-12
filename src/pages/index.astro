@@ -15,6 +15,7 @@ import svcPlants from '../assets/site/home-service-2.jpg';
 
 const products = await getProducts();
 const plants = products.filter((p) => p.data.categories.includes('plants')).slice(0, 4);
+const igHandle = new URL(site.instagram).pathname.split('/').filter(Boolean)[0];
 const featured = products.filter((p) => p.data.featured).slice(0, 8);
 const wa = `https://wa.me/${site.whatsapp}?text=${encodeURIComponent('Hi, I’d like to place an order')}`;
 ---
@@ -89,7 +90,7 @@ const wa = `https://wa.me/${site.whatsapp}?text=${encodeURIComponent('Hi, I’d 
     <div class="container">
       <h2>{home.instagramTitle}</h2>
       <p class="lead">{home.instagramText}</p>
-      <a class="btn" href={site.instagram} target="_blank" rel="noopener">@poppy.flower.boutique.limassol</a>
+      <a class="btn" href={site.instagram} target="_blank" rel="noopener">@{igHandle}</a>
     </div>
   </section>
 </Base>
