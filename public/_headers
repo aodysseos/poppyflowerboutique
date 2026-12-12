@@ -9,3 +9,10 @@
 
 /admin/*
   X-Robots-Tag: noindex
+
+# Test/preview addresses must never appear in Google (the real domain is unaffected)
+https://poppyflowerboutique.pages.dev/*
+  X-Robots-Tag: noindex, nofollow
+
+https://:version.poppyflowerboutique.pages.dev/*
+  X-Robots-Tag: noindex, nofollow
