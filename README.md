@@ -76,19 +76,24 @@ Announcement bar: **Business settings → Announcement bar**.
 ## Go-live checklist
 
 1. **Before switching:** in Squarespace, keep the subscription active until the new site is live.
-2. Push this repo to GitHub, then in Netlify use **Add new site → Import from GitHub** (the build settings come from `netlify.toml`).
-3. `public/admin/config.yml` already points to `aodysseos/poppyflowerboutique`.
-4. Set up admin login:
-   1. On GitHub, go to **Settings → Developer settings → OAuth Apps → New**.
-   2. Set the callback URL to `https://api.netlify.com/auth/done`.
-   3. In Netlify, go to **Project configuration → Access & security → OAuth → Install provider → GitHub**, and paste the Client ID and Secret.
-5. In Netlify, go to **Domain management** and add `www.poppyflowerboutique.cy` and `poppyflowerboutique.cy`.
-6. At your **.cy domain registrar** (where the domain's DNS is managed):
-   - `www` → CNAME → `<your-site>.netlify.app`
-   - apex `@` → A → `75.2.60.5`
-   - Remove the old Squarespace records.
+2. In Cloudflare, go to **Workers & Pages → Create → Pages → Connect to Git** and pick `aodysseos/poppyflowerboutique`.
+   - Framework preset: **Astro**
+   - Build command: `npm run build`
+   - Output directory: `dist`
+   - Environment variable: `NODE_VERSION=22`
 
-   Netlify then issues HTTPS automatically.
+   Check the `….pages.dev` test address before going further.
+3. `public/admin/config.yml` already points to `aodysseos/poppyflowerboutique`.
+4. Set up admin login. Choose one:
+   - **Quick:** create a GitHub *fine-grained personal access token* with read and write access to **Contents** on this repo only. On `/admin`, choose **Sign in with token**.
+   - **One-click "Sign in with GitHub":** deploy the free [sveltia-cms-auth](https://github.com/sveltia/sveltia-cms-auth) Cloudflare Worker. Register a GitHub OAuth App with the Worker's callback URL, and put the Worker URL in `base_url` in `public/admin/config.yml`.
+5. Move the domain's DNS to Cloudflare (free). This is needed so the bare domain works on Pages, and to redirect it to `www`:
+   1. In Cloudflare, go to **Add a domain** and enter `poppyflowerboutique.cy`. Cloudflare imports the existing DNS records; check that any **email (MX) records** came across.
+   2. At your **.cy registrar**, replace the nameservers with the two that Cloudflare gives you.
+6. Once the domain shows *Active* in Cloudflare:
+   1. In the Pages project, go to **Custom domains** and add `www.poppyflowerboutique.cy`. Cloudflare sets up the DNS record and HTTPS.
+   2. Delete the old Squarespace `www` and `@` records.
+   3. Go to **Rules → Redirect Rules** and create a rule from the template *Redirect from root to WWW* (301).
 7. **Google Search Console:**
    1. Verify the domain with a DNS TXT record. If it's already verified, nothing changes.
    2. Submit `https://www.poppyflowerboutique.cy/sitemap-index.xml`.

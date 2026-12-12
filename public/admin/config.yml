@@ -4,7 +4,10 @@ backend:
   name: github
   repo: aodysseos/poppyflowerboutique
   branch: main
-  base_url: https://api.netlify.com    # Netlify handles the GitHub login
+  # GitHub login. Until base_url is set you can sign in with a GitHub personal access token
+  # ("Sign in with token" on the login screen). For one-click "Sign in with GitHub" on
+  # Cloudflare, deploy the free sveltia-cms-auth Worker and put its URL here:
+  # base_url: https://sveltia-cms-auth.<your-subdomain>.workers.dev
   commit_messages:
     create: 'Add {{collection}} “{{slug}}”'
     update: 'Update {{collection}} “{{slug}}”'
