@@ -2,7 +2,7 @@
 # Every save commits to GitHub; Netlify rebuilds the site automatically (~1 min).
 backend:
   name: github
-  repo: OWNER/poppy-flower-boutique   # ← replaced at setup
+  repo: aodysseos/poppyflowerboutique
   branch: main
   base_url: https://api.netlify.com    # Netlify handles the GitHub login
   commit_messages:

@@ -77,7 +77,7 @@ Announcement bar: **Business settings → Announcement bar**.
 
 1. **Before switching:** in Squarespace, keep the subscription active until the new site is live.
 2. Push this repo to GitHub, then in Netlify use **Add new site → Import from GitHub** (the build settings come from `netlify.toml`).
-3. In `public/admin/config.yml`, set `repo: <your-github-user>/<repo-name>`.
+3. `public/admin/config.yml` already points to `aodysseos/poppyflowerboutique`.
 4. Set up admin login:
    1. On GitHub, go to **Settings → Developer settings → OAuth Apps → New**.
    2. Set the callback URL to `https://api.netlify.com/auth/done`.
