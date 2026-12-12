@@ -39,7 +39,7 @@ const ld = [
     { '@type': 'ListItem', position: primaryCat ? 3 : 2, name: d.title, item: url } ] },
 ];
 ---
-<Base title={d.seoTitle || d.title} description={d.seoDescription || d.summary} image={d.images[0].src} type="product" jsonLd={ld}>
+<Base title={d.seoTitle || d.title} description={d.seoDescription || d.summary} image={d.images[0].src} type="product" jsonLd={ld} hideFloatingWhatsApp>
   <div class="container">
     <nav class="breadcrumb" aria-label="Breadcrumb">
       <a href="/store">Store</a>{' › '}
@@ -48,11 +48,12 @@ const ld = [
     </nav>
     <div class="product">
       <div class="gallery">
-        <div class="gallery-main">
+        <div class="gallery-main" data-gallery tabindex="0" aria-label={`${d.title} photos`}>
           {d.images.map((img, i) => (
-            <Image src={img.src} alt={img.alt || d.title} widths={[480, 800, 1200]} sizes="(max-width: 800px) 100vw, 560px" loading={i === 0 ? 'eager' : 'lazy'} fetchpriority={i === 0 ? 'high' : undefined} data-slide={i} hidden={i !== 0} />
+            <Image src={img.src} alt={img.alt || d.title} widths={[480, 800, 1200]} sizes="(max-width: 860px) 100vw, 560px" loading={i === 0 ? 'eager' : 'lazy'} fetchpriority={i === 0 ? 'high' : undefined} data-slide={i} />
           ))}
         </div>
+        {d.images.length > 1 && <div class="gallery-dots" aria-hidden="true">{d.images.map((_, i) => <span class:list={[{ active: i === 0 }]} />)}</div>}
         {d.images.length > 1 && (
           <div class="thumbs">
             {d.images.map((img, i) => (
@@ -83,13 +84,27 @@ const ld = [
       </section>
     )}
   </div>
+  <div class="order-bar">
+    <div class="order-bar-text"><strong>{d.title}</strong><span>{formatPrice(product)}</span></div>
+    <a class="btn wa-track" href={whatsappLink(product)} data-wa-item={d.title} data-wa-value={d.price ?? undefined}>{soldOut ? 'Ask us' : 'Order on WhatsApp'}</a>
+  </div>
   <script>
-    document.querySelectorAll<HTMLButtonElement>('[data-thumb]').forEach((btn) =>
-      btn.addEventListener('click', () => {
-        const i = btn.dataset.thumb;
-        document.querySelectorAll<HTMLElement>('[data-slide]').forEach((s) => (s.hidden = s.dataset.slide !== i));
-        document.querySelectorAll('[data-thumb]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
-      }),
-    );
+    // Swipeable gallery: thumbnails and dots follow the scroll position
+    const g = document.querySelector<HTMLElement>('[data-gallery]');
+    if (g) {
+      const thumbs = [...document.querySelectorAll<HTMLButtonElement>('[data-thumb]')];
+      const dots = [...document.querySelectorAll<HTMLElement>('.gallery-dots span')];
+      const mark = (i: number) => {
+        thumbs.forEach((b, k) => b.setAttribute('aria-pressed', String(k === i)));
+        dots.forEach((d, k) => d.classList.toggle('active', k === i));
+      };
+      thumbs.forEach((b) => b.addEventListener('click', () => {
+        const i = Number(b.dataset.thumb);
+        g.scrollTo({ left: i * g.clientWidth, behavior: 'smooth' });
+        mark(i);
+      }));
+      let t: number;
+      g.addEventListener('scroll', () => { clearTimeout(t); t = window.setTimeout(() => mark(Math.round(g.scrollLeft / g.clientWidth)), 60); });
+    }
   </script>
 </Base>
